@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keuangan DKM & ZISWAF Masjid Riyadhul Jannah - De Marrakesh</title>
+  <link rel="icon" href="Logo_Masjid_RJ.jpeg">
+  <script src="xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #F6F8F6; --bg-ivory: #FAF8F3; --card-white: #FFFFFF;
+      --green-deep: #084724; --green-logo: #0E6B38; --green-soft: #E6F2EB;
+      --gold-dome: #C59234; --gold-soft: #FDF6E9; --red-out: #B91C1C;
+      --text-dark: #16261D; --text-muted: #52665B; --border-soft: #DCE5DF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg-base); color: var(--text-dark); line-height: 1.5; }
+    header { background: linear-gradient(135deg, var(--green-deep) 0%, var(--green-logo) 100%); color: #FFFFFF; padding: 22px 20px; border-bottom: 4px solid var(--gold-dome); box-shadow: 0 4px 14px rgba(8, 71, 36, 0.18); }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .header-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 15px; }
+    .brand-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: contain; background: #FFFFFF; padding: 2px; border: 2.5px solid var(--gold-dome); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); flex-shrink: 0; }
+    .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand p { font-size: 13px; color: #D9EDE1; margin-top: 2px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { padding: 10px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .btn-white { background: #FFFFFF; color: var(--green-deep); }
+    .btn-white:hover { background: var(--green-soft); }
+    .btn-gold { background: var(--gold-dome); color: #FFFFFF; }
+    .btn-gold:hover { background: #B08028; }
+    .btn-green { background: var(--green-logo); color: #FFFFFF; width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
+    main { padding: 26px 20px 60px; }
+    .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--green-logo); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .section-title:first-child { margin-top: 0; }
+    .section-title::before { content: ""; display: inline-block; width: 4px; height: 16px; background: var(--gold-dome); border-radius: 2px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 20px; }
+    .card { background: var(--card-white); border: 1px solid var(--border-soft); border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(8, 71, 36, 0.04); }
+    .card-highlight { background: linear-gradient(145deg, var(--green-deep), var(--green-logo)); color: #FFFFFF; border: none; border-bottom: 3px solid var(--gold-dome); }
+    .card-gold-border { border-top: 3px solid var(--gold-dome); }
+    .card-green-border { border-top: 3px solid var(--green-logo); }
+    .card-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85; }
+    .card-value { font-size: 23px; font-weight: 800; margin: 6px 0; }
+    .card-sub { font-size: 12px; opacity: 0.85; }
+    .stat-box { background: var(--bg-ivory); border: 1px solid #E8E2D5; border-radius: 12px; padding: 15px; }
+    .badge { background: var(--gold-soft); color: #8F6519; border: 1px solid var(--gold-dome); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .coa-code { background: var(--green-soft); color: var(--green-deep); font-family: monospace; font-weight: 800; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th { background: var(--green-soft); color: var(--green-deep); text-align: left; padding: 10px 12px; font-weight: 700; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+    .tag-in { background: var(--green-soft); color: var(--green-logo); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; white-space: nowrap; }
+    .tag-out { background: #FEE2E2; color: var(--red-out); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 11px; white-space: nowrap; }
+    .btn-salur { background: var(--gold-dome); color: #FFFFFF; border: none; padding: 5px 10px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(8, 40, 22, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .modal-bg.active { display: flex; }
+    .modal-box { background: var(--card-white); border-radius: 18px; max-width: 760px; width: 100%; padding: 24px; border-top: 5px solid var(--green-logo); max-height: 90vh; overflow-y: auto; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #C8D4CD; border-radius: 8px; background: var(--bg-base); font-size: 14px; }
+    .tab-row { display: flex; gap: 6px; margin: 14px 0; flex-wrap: wrap; }
+    .tab-btn { flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid var(--green-logo); background: #FFFFFF; color: var(--green-logo); font-weight: 700; font-size: 11px; cursor: pointer; }
+    .tab-btn.active { background: var(--green-logo); color: #FFFFFF; }
+    footer { text-align: center; padding: 20px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border-soft); background: #FFFFFF; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-flex">
+      <div class="brand">
+        <img src="Logo_Masjid_RJ.jpeg" alt="Logo Masjid Riyadhul Jannah" class="brand-logo">
+        <div>
+          <h1>MASJID RIYADHUL JANNAH</h1>
+          <p>Komplek De Marrakesh, Bandung • Keuangan DKM & ZISWAF</p>
+        </div>
+      </div>
+      <div class="btn-group">
+        <a id="btn-rek-koran" href="#" target="_blank" style="display:none;" class="btn btn-white">📄 Rekening Koran</a>
+        <button onclick="loadAllData()" class="btn btn-white">🔄 Refresh</button>
+        <button id="btn-header-amil" onclick="bukaModalRole('amil')" style="background:#FFFFFF; color:var(--green-deep); border:2px solid var(--gold-dome);" class="btn">🕌 Amil</button>
+        <button onclick="bukaModalRole('bendahara')" class="btn btn-gold">🔐 Bendahara</button>
+        <button onclick="bukaModalRole('superadmin')" style="background:var(--green-deep); color:#FFFFFF; border:1px solid var(--gold-dome);" class="btn">👑 Admin</button>
+      </div>
+  </header>
+  <main class="container">
+    <div class="section-title">Posisi Saldo Keuangan DKM (3 Dompet Syariah)</div>
+    <div class="grid-4">
+      <div class="card card-highlight">
+        <div class="card-label">Total Seluruh Kas DKM</div>
+        <div id="card-total-kas" class="card-value">Memuat...</div>
+        <div id="card-posisi-fisik" class="card-sub">Tunai: Rp 0 • Bank: Rp 0</div>
+      </div>
+      <div class="card card-green-border">
+        <div class="card-label" style="color:var(--green-logo)">Kas Operasional Masjid</div>
+        <div id="card-operasional" class="card-value" style="color:var(--green-deep)">Memuat...</div>
+        <div class="card-sub">Infak Jumat, Kencleng, Ied & Donatur</div>
+      </div>
+      <div class="card card-gold-border">
+        <div class="card-label" style="color:var(--gold-dome)">Kas Wakaf & Pembangunan</div>
+        <div id="card-wakaf" class="card-value" style="color:var(--green-deep)">Memuat...</div>
+        <div class="card-sub">Terikat aset & pembangunan</div>
+      </div>
+      <div class="card card-green-border">
+        <div class="card-label" style="color:var(--green-logo)">Kas Zakat Maal</div>
+        <div id="card-zakat" class="card-value" style="color:var(--green-deep)">Memuat...</div>
+        <div class="card-sub">Terikat khusus 8 Asnaf</div>
+      </div>
+    </div>
+
+    <div class="section-title">Buku Kas Umum & Jurnal DKM</div>
+    <div class="card">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Tanggal</th><th>Kode & Akun COA</th><th>Uraian / Donatur</th><th>Dompet</th><th>Debet / Kredit</th></tr>
+          </thead>
+          <tbody id="tabel-kas"><tr><td colspan="5" style="text-align:center;">Memuat jurnal transaksi...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="section-fitrah-publik" style="display:none;">
+    <div class="section-title">Unit Pengumpul Zakat (UPZ) — Zakat Fitrah & Mustahik</div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:16px; color:var(--green-deep);">Rekapitulasi Zakat Fitrah</h2>
+          <p style="font-size:12px; color:var(--text-muted);">Konversi otomatis beras kiloan, literan, dan tunai</p>
+        </div>
+        <span id="badge-jiwa" class="badge">0 Jiwa Muzaki</span>
+      </div>
+      <div class="grid-3">
+        <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Total Beras Terkumpul</div><div id="fitrah-beras-total" class="card-value" style="color:var(--green-logo)">0 Kg</div><div id="fitrah-beras-rincian" class="card-sub">Fisik: 0 Kg + 0 Liter</div></div>
+        <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Total Uang Fitrah</div><div id="fitrah-uang-total" class="card-value" style="color:var(--green-logo)">Rp 0</div><div id="fitrah-uang-sisa" class="card-sub">Sisa belum salur: Rp 0</div></div>
+        <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Penyaluran Mustahik</div><div id="fitrah-distribusi" class="card-value" style="color:var(--gold-dome)">0 / 0 KK</div><div id="fitrah-beras-sisa" class="card-sub">Sisa stok beras: 0 Kg</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="font-size:15px; color:var(--green-deep);">Setoran Zakat Fitrah Terbaru</h3>
+        <div style="overflow-x:auto;"><table><thead><tr><th>Nama KK (Blok)</th><th>Jiwa</th><th>Setoran</th></tr></thead><tbody id="tabel-fitrah"><tr><td colspan="3" style="text-align:center;">Memuat...</td></tr></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px; color:var(--green-deep);">Daftar Mustahik & Penyaluran</h3>
+        <div style="overflow-x:auto;"><table><thead><tr><th>Nama (Asnaf)</th><th>Jatah</th><th>Status</th></tr></thead><tbody id="tabel-mustahik"><tr><td colspan="3" style="text-align:center;">Memuat...</td></tr></tbody></table></div>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <footer>Dewan Kemakmuran Masjid (DKM) Riyadhul Jannah — Komplek De Marrakesh, Bandung</footer>
+    <!-- MODAL LOGIN PIN DENGAN IKON MATA -->
+  <div id="modal-pin" class="modal-bg">
+    <div class="modal-box" style="max-width:360px; text-align:center;">
+      <h3 style="color:var(--green-deep); font-size:17px; margin-bottom:6px;">🔐 Verifikasi Bendahara / Amil</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Masjid Riyadhul Jannah • De Marrakesh</p>
+      <form onsubmit="prosesLoginPin(event)">
+        <div class="form-group" style="position:relative;">
+          <input type="password" id="input-pin-modal" required placeholder="Masukkan PIN Rahasia" style="text-align:center; font-size:18px; letter-spacing:3px; padding-right:40px;">
+          <button type="button" onclick="toggleMata('input-pin-modal', this)" title="Lihat / Sembunyikan PIN" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:18px; cursor:pointer;">👁️</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="tutupModalPin()" class="btn btn-white" style="flex:1; justify-content:center; border:1px solid var(--border-soft);">Batal</button>
+          <button type="submit" class="btn btn-green" style="flex:1;">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI PIN DENGAN IKON MATA -->
+  <div id="modal-ganti-pin" class="modal-bg" style="z-index:110;">
+    <div class="modal-box" style="max-width:380px;">
+      <h3 style="color:var(--green-deep); font-size:17px; margin-bottom:6px;">🔑 Ganti PIN Bendahara</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Klik ikon mata untuk memastikan PIN baru tidak salah ketik.</p>
+        <div class="form-group" style="position:relative;">
+          <input type="password" id="pin-lama-input" required placeholder="PIN Lama" style="padding-right:40px;">
+          <button type="button" onclick="toggleMata('pin-lama-input', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:17px; cursor:pointer;">👁️</button>
+        </div>
+        <div class="form-group" style="position:relative;">
+          <input type="password" id="pin-baru-input" required minlength="4" placeholder="PIN Baru (Min. 4 karakter)" style="padding-right:40px;">
+          <button type="button" onclick="toggleMata('pin-baru-input', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:17px; cursor:pointer;">👁️</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="document.getElementById('modal-ganti-pin').classList.remove('active')" class="btn btn-white" style="flex:1; justify-content:center; border:1px solid var(--border-soft);">Batal</button>
+          <button type="button" id="btn-simpan-pin" onclick="prosesGantiPin()" class="btn btn-green" style="flex:1;">Simpan PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+      <div id="modal-admin" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px; gap:8px;">
+        <h3 style="color:var(--green-deep); font-size:16px;">Panel Kontrol Admin DKM</h3>
+        <div style="display:flex; gap:6px; align-items:center; flex-shrink:0; flex-wrap:wrap;">
+          <button type="button" id="btn-toggle-fitrah" onclick="ubahModeFitrah()" style="background:var(--green-soft); color:var(--green-deep); border:1px solid #B7DEC7; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🌙 Fitrah: OFF</button>
+          <button type="button" id="btn-pin-sendiri" onclick="bukaGantiPinRole(roleAktif)" style="background:var(--gold-soft); color:#8F6519; border:1px solid var(--gold-dome); padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔑 Ganti PIN</button>
+          <button type="button" id="btn-admin-pin-bendahara" onclick="bukaGantiPinRole('bendahara')" style="display:none; background:#EBF3FE; color:#1E40AF; border:1px solid #BFDBFE; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔐 PIN Bendahara</button>
+          <button type="button" id="btn-admin-pin-amil" onclick="bukaGantiPinRole('amil')" style="display:none; background:var(--green-soft); color:var(--green-deep); border:1px solid #B7DEC7; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🕌 PIN Amil</button>
+          <button type="button" onclick="tutupModalAdmin()" style="background:none; border:none; font-size:18px; cursor:pointer; font-weight:bold;">✕</button>
+        </div>
+      </div>
+
+      <input type="hidden" id="admin-pin">
+      <div id="box-nama-petugas" style="margin-top:12px;">
+        <input type="text" id="admin-nama" placeholder="Nama Petugas Amil yang Piket (Contoh: Pak Budi)" style="width:100%;">
+      </div>
+
+            <div class="tab-row">
+        <button type="button" id="btn-tab-dkm" onclick="pilihTab('dkm')" class="tab-btn active">Kas COA</button>
+        <button type="button" id="btn-tab-rekkoran" onclick="pilihTab('rekkoran')" class="tab-btn">Rek. Koran</button>
+        <button type="button" id="btn-tab-fitrah" onclick="pilihTab('fitrah')" class="tab-btn">Fitrah</button>
+        <button type="button" id="btn-tab-mustahik" onclick="pilihTab('mustahik')" class="tab-btn">Mustahik</button>
+      </div>
+
+      <!-- FORM 1: KAS TUNAI COA -->
+      <form id="form-dkm" onsubmit="kirimKasDkm(event)">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+          <div>
+            <label>Jenis Arus Buku Kas</label>
+            <select id="d-arus" onchange="filterCoaByArus()">
+              <option value="Debet">Debet (Pemasukan / Kas Masuk)</option>
+              <option value="Kredit">Kredit (Pengeluaran / Kas Keluar)</option>
+            </select>
+          </div>
+          <div>
+            <label>Dompet Syariah (Otomatis)</label>
+            <select id="d-dompet">
+              <option value="Operasional">Kas Operasional Masjid</option>
+              <option value="Wakaf">Kas Wakaf & Pembangunan</option>
+              <option value="Zakat">Kas Zakat Maal</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Kategori Akun COA (Otomatis terfilter sesuai Debet/Kredit)</label>
+          <select id="d-coa" onchange="autoSetDompet()"></select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+          <div>
+            <label>Simpanan / Metode</label>
+            <input type="text" value="💵 Kas Tunai (Bendahara)" readonly style="background:var(--green-soft); color:var(--green-deep); font-weight:700; border-color:#B7DEC7; cursor:not-allowed;">
+            <input type="hidden" id="d-metode" value="Tunai">
+          </div>
+          <div>
+            <label>Nominal (Rp)</label>
+            <input type="number" id="d-nominal" required placeholder="Contoh: 500000">
+          </div>
+        </div>
+        <div class="form-group"><input type="text" id="d-nama" required placeholder="Nama Donatur / Penerima / Hamba Allah"></div>
+        <div class="form-group"><input type="text" id="d-ket" required placeholder="Uraian Transaksi (Contoh: Infak Jumat Pekan 1)"></div>
+        <button type="submit" class="btn btn-green">Simpan Jurnal Transaksi COA</button>
+      </form>
+
+      <!-- FORM 2: UPLOAD REKENING KORAN -->
+      <div id="form-rekkoran" style="display:none;">
+        <div class="form-group">
+          <label>1. Link PDF/Folder Rekening Koran (Google Drive Publik):</label>
+          <div style="display:flex; gap:6px;">
+            <input type="url" id="rk-link" placeholder="https://google.com...">
+            <button type="button" onclick="simpanLinkRek()" class="btn btn-gold" style="white-space:nowrap;">Simpan Link</button>
+          </div>
+        </div>
+        <hr style="margin:14px 0; border:0; border-top:1px solid var(--border-soft);">
+        <div class="form-group">
+          <label style="font-size:14px; font-weight:700; color:var(--text-dark);">2. Upload File Rekening Koran (.xlsx / .xls / .csv)</label>
+          <div style="border:1px solid var(--border-soft); border-radius:10px; padding:10px; background:var(--bg-base); margin-top:6px;">
+            <input type="file" id="rk-file" accept=".xlsx, .xls, .csv" onchange="previewExcel(event)" style="border:none; padding:0; background:transparent;">
+          </div>
+        </div>
+
+        <div id="rk-mapper" style="display:none; background:var(--bg-ivory); border:1px solid var(--gold-dome); border-radius:10px; padding:10px; margin-bottom:12px; font-size:11px;">
+          <div style="font-weight:700; color:var(--green-deep); margin-bottom:6px;">⚙️ Penyesuaian Kolom Bank (BSI / Mandiri / BCA / BRI):</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:6px;">
+            <div><label>Baris Judul</label><select id="map-header" onchange="terapkanMappingBank()" style="padding:5px; font-size:11px;"></select></div>
+            <div><label>Tanggal</label><select id="map-tgl" onchange="terapkanMappingBank()" style="padding:5px; font-size:11px;"></select></div>
+            <div><label>Keterangan</label><select id="map-ket" onchange="terapkanMappingBank()" style="padding:5px; font-size:11px;"></select></div>
+            <div><label>Masuk (Kredit)</label><select id="map-kredit" onchange="terapkanMappingBank()" style="padding:5px; font-size:11px;"></select></div>
+            <div><label>Keluar (Debit)</label><select id="map-debit" onchange="terapkanMappingBank()" style="padding:5px; font-size:11px;"></select></div>
+          </div>
+        </div>
+
+        <div id="rk-table-wrap" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <span id="rk-preview" style="font-size:13px; font-weight:800; color:var(--text-dark);">0 transaksi terbaca:</span>
+            <label style="font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; color:var(--green-logo);">
+              <input type="checkbox" id="rk-check-all" checked onchange="toggleSemuaBarisRek(this.checked)" style="width:15px; height:15px;"> Centang Semua
+            </label>
+          </div>
+          <div id="rk-card-list" style="max-height:380px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;"></div>
+          <div style="background:var(--green-soft); border:1px solid #B7DEC7; border-radius:10px; padding:12px 14px; margin:14px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px;">
+            <div>Dipilih: <strong id="rk-count-checked">0</strong> transaksi</div>
+            <div>Masuk (Debet): <strong id="rk-sum-in" style="color:var(--green-logo)">Rp 0</strong></div>
+            <div>Keluar (Kredit): <strong id="rk-sum-out" style="color:var(--red-out)">Rp 0</strong></div>
+          </div>
+          <button type="button" onclick="uploadMutasiExcel()" class="btn btn-green">💾 Simpan Transaksi Terpilih ke Buku Kas DKM</button>
+        </div>
+      </div>
+
+      <!-- PENGATURAN TARIF FITRAH DINAMIS -->
+      <div id="box-tarif-fitrah" style="display:none; background:var(--gold-soft); border:1px solid var(--gold-dome); border-radius:10px; padding:12px; margin-bottom:14px; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="color:#8F6519;">⚙️ Standar Zakat Fitrah Aktif</strong>
+          <button type="button" onclick="toggleEditTarif()" style="background:#FFFFFF; border:1px solid var(--gold-dome); color:#8F6519; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Ubah Tarif</button>
+        </div>
+        <div id="info-tarif-aktif" style="color:var(--text-dark); font-weight:600;">Uang: Rp 45.000 • Beras: 2.5 Kg / 3.5 Liter per jiwa</div>
+        <div id="form-edit-tarif" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--gold-dome);">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div><label>Uang (Rp/jiwa)</label><input type="number" id="cfg-uang" style="padding:6px; font-size:12px;"></div>
+            <div><label>Beras (Kg/jiwa)</label><input type="number" step="0.1" id="cfg-kg" style="padding:6px; font-size:12px;"></div>
+            <div><label>Beras (Ltr/jiwa)</label><input type="number" step="0.1" id="cfg-ltr" style="padding:6px; font-size:12px;"></div>
+          </div>
+          <button type="button" onclick="simpanTarifFitrah()" class="btn btn-gold" style="width:100%; justify-content:center; padding:8px; font-size:12px;">Simpan Perubahan Tarif</button>
+        </div>
+      </div>
+
+      <!-- FORM 3: ZAKAT FITRAH -->
+      <form id="form-fitrah" onsubmit="kirimFitrah(event)" style="display:none;">
+        <div class="form-group">
+          <input type="text" id="f-nama" required placeholder="Nama Kepala Keluarga (Muzaki)">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+          <input type="text" id="f-blok" required placeholder="Blok / No. Rumah">
+          <input type="number" id="f-jiwa" required min="1" value="1" oninput="hitungOtomatisFitrah()" placeholder="Jml Jiwa">
+        </div>
+        <div class="form-group">
+          <select id="f-bentuk" onchange="hitungOtomatisFitrah()">
+            <option id="opt-fitrah-uang" value="Uang">Uang Tunai / Transfer (Rp 45.000/jiwa)</option>
+            <option id="opt-fitrah-kg" value="Beras Kg">Beras Kiloan (2.5 Kg/jiwa)</option>
+            <option id="opt-fitrah-ltr" value="Beras Liter">Beras Literan (3.5 Liter/jiwa)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jumlah Diterima (Otomatis, bisa ditambah jika ada infak):</label>
+          <input type="number" step="0.01" id="f-jumlah" required value="45000" style="font-weight:bold; color:var(--green-logo);">
+        </div>
+        <button type="submit" class="btn btn-green">Simpan Zakat Fitrah</button>
+      </form>
+
+      <!-- FORM 4: MUSTAHIK -->
+      <form id="form-mustahik" onsubmit="kirimMustahik(event)" style="display:none;">
+        <div class="form-group">
+          <input type="text" id="m-nama" required placeholder="Nama Penerima (Mustahik)">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+          <select id="m-asnaf">
+            <option value="Fakir">Fakir</option>
+            <option value="Miskin">Miskin</option>
+            <option value="Amil">Amil</option>
+            <option value="Mualaf">Mualaf</option>
+            <option value="Gharimin">Gharimin</option>
+            <option value="Fisabilillah">Fisabilillah</option>
+            <option value="Ibnu Sabil">Ibnu Sabil</option>
+          </select>
+          <input type="text" id="m-alamat" required placeholder="Alamat / Blok">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+          <input type="number" step="0.1" id="m-beras" required placeholder="Jatah Beras (Kg)">
+          <input type="number" id="m-uang" required placeholder="Jatah Uang (Rp)">
+        </div>
+        <button type="submit" class="btn btn-green">Tambah Mustahik</button>
+      </form>
+
+    </div>
+  </div>
+    <!-- MODAL ATUR / GANTI PIN ROLE DENGAN IKON MATA -->
+  <div id="modal-pin-amil" class="modal-bg" style="z-index:110;">
+    <div class="modal-box" style="max-width:380px;">
+      <h3 style="color:var(--green-deep); font-size:17px; margin-bottom:6px;">🔑 Atur PIN Akses</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Masukkan kombinasi PIN baru (minimal 4 karakter).</p>
+      <div class="form-group" style="position:relative;">
+        <input type="password" id="pin-amil-baru-input" minlength="4" placeholder="PIN Baru (Min. 4 karakter)" style="padding-right:40px;">
+        <button type="button" onclick="toggleMata('pin-amil-baru-input', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:17px; cursor:pointer;">👁️</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="document.getElementById('modal-pin-amil').classList.remove('active')" class="btn btn-white" style="flex:1; justify-content:center; border:1px solid var(--border-soft);">Batal</button>
+        <button type="button" id="btn-simpan-pin-amil" onclick="prosesSimpanPinAmil()" class="btn btn-green" style="flex:1;">Simpan PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  function updateLabelTarifFitrah() {
+    document.getElementById("info-tarif-aktif").innerText =
+      "Uang: " + rp(appConfig.HARGA_FITRAH_UANG) + " • Beras: " + appConfig.TAKARAN_BERAS_KG + " Kg / " + appConfig.TAKARAN_BERAS_LTR + " Liter per jiwa";
+    document.getElementById("opt-fitrah-uang").innerText = "Uang Tunai / Transfer (" + rp(appConfig.HARGA_FITRAH_UANG) + "/jiwa)";
+    document.getElementById("opt-fitrah-kg").innerText = "Beras Kiloan (" + appConfig.TAKARAN_BERAS_KG + " Kg/jiwa)";
+    document.getElementById("opt-fitrah-ltr").innerText = "Beras Literan (" + appConfig.TAKARAN_BERAS_LTR + " Liter/jiwa)";
+    document.getElementById("cfg-uang").value = appConfig.HARGA_FITRAH_UANG;
+    document.getElementById("cfg-kg").value = appConfig.TAKARAN_BERAS_KG;
+    document.getElementById("cfg-ltr").value = appConfig.TAKARAN_BERAS_LTR;
+    hitungOtomatisFitrah();
+  }
+
+  function toggleEditTarif() {
+    const el = document.getElementById("form-edit-tarif");
+    el.style.display = (el.style.display === "none") ? "block" : "none";
+  }
+
+  function simpanTarifFitrah() {
+    const uang = Number(document.getElementById("cfg-uang").value);
+    const kg = Number(document.getElementById("cfg-kg").value);
+    const ltr = Number(document.getElementById("cfg-ltr").value);
+    if (!uang || !kg || !ltr) return alert("Semua kolom tarif wajib diisi!");
+    postData({ action: "simpan_tarif_fitrah", harga_uang: uang, takaran_kg: kg, takaran_ltr: ltr });
+  }
+
+    const WORKER_URL = "https://api-ziswaf.salikur-app.workers.dev";
+    let appConfig = { HARGA_FITRAH_UANG: 45000, TAKARAN_BERAS_KG: 2.5, TAKARAN_BERAS_LTR: 3.5 };
+    let pinAmilTersimpan = "";
+    let dataMutasiSiapUpload = [];
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    const MASTER_COA = {
+      Debet: [
+        { kode: "4-101", nama: "Infak Sholat Jumat", dompet: "Operasional" },
+        { kode: "4-102", nama: "Infak Kencleng / Kotak Amal Harian", dompet: "Operasional" },
+        { kode: "4-103", nama: "Infak Donatur Tetap Bulanan", dompet: "Operasional" },
+        { kode: "4-104", nama: "Infak Sholat Idul Fitri & Idul Adha", dompet: "Operasional" },
+        { kode: "4-105", nama: "Infak Kajian, Majelis Taklim & PHBI", dompet: "Operasional" },
+        { kode: "4-106", nama: "Infak Pemakaian Fasilitas / Aula Masjid", dompet: "Operasional" },
+        { kode: "4-107", nama: "Infak Kelebihan Zakat Fitrah / Insidental", dompet: "Operasional" },
+        { kode: "4-201", nama: "Wakaf Tunai", dompet: "Wakaf" },
+        { kode: "4-202", nama: "Infak Renovasi & Pembangunan Masjid", dompet: "Wakaf" },
+        { kode: "4-203", nama: "Wakaf Pengadaan Aset & Inventaris", dompet: "Wakaf" },
+        { kode: "4-301", nama: "Zakat Maal (Harta / Profesi)", dompet: "Zakat" },
+        { kode: "4-302", nama: "Fidyah & Kafarat", dompet: "Zakat" }
+      ],
+      Kredit: [
+        { kode: "5-101", nama: "Beban Listrik, Air (PDAM) & Internet", dompet: "Operasional" },
+        { kode: "5-102", nama: "Beban Perlengkapan Kebersihan & Pewangi", dompet: "Operasional" },
+        { kode: "5-103", nama: "Beban Pemeliharaan (AC, Sound, Bangunan)", dompet: "Operasional" },
+        { kode: "5-104", nama: "Beban ATK, Cetakan & Kesekretariatan DKM", dompet: "Operasional" },
+        { kode: "5-105", nama: "Beban Konsumsi Rapat & Tamu Masjid", dompet: "Operasional" },
+        { kode: "5-106", nama: "Biaya Administrasi Bank", dompet: "Operasional" },
+        { kode: "5-201", nama: "Honorarium Marbot, Imam & Muazin", dompet: "Operasional" },
+        { kode: "5-202", nama: "Mukafaah Khatib Jumat & Penceramah", dompet: "Operasional" },
+        { kode: "5-203", nama: "Operasional TPA / Pendidikan & Remaja Masjid", dompet: "Operasional" },
+        { kode: "5-204", nama: "Penyelenggaraan PHBI & Kegiatan Ramadan", dompet: "Operasional" },
+        { kode: "5-301", nama: "Santunan Yatim, Dhuafa & Sosial Warga", dompet: "Operasional" },
+        { kode: "5-302", nama: "Realisasi Pembangunan & Aset Wakaf", dompet: "Wakaf" },
+        { kode: "5-303", nama: "Penyaluran Zakat Maal ke 8 Asnaf", dompet: "Zakat" },
+        { kode: "5-401", nama: "Setor Kas Tunai ke Rekening Bank Masjid", dompet: "Operasional" }
+
+      ]
+    };
+
+    function filterCoaByArus() {
+      const arus = document.getElementById("d-arus").value;
+      const list = MASTER_COA[arus] || [];
+      document.getElementById("d-coa").innerHTML = list.map(c =>
+        '<option value="' + c.kode + '" data-nama="' + c.nama + '" data-dompet="' + c.dompet + '">' + c.kode + ' - ' + c.nama + '</option>'
+      ).join("");
+      autoSetDompet();
+    }
+
+    function autoSetDompet() {
+      const sel = document.getElementById("d-coa");
+      const opt = sel.options[sel.selectedIndex];
+      if (opt && opt.getAttribute("data-dompet")) {
+        document.getElementById("d-dompet").value = opt.getAttribute("data-dompet");
+      }
+    }
+
+            async function loadAllData() {
+      try {
+        const [resDash, resKas, resFitrah, resMustahik] = await Promise.all([
+          fetch(WORKER_URL + "?action=dashboard").then(r => r.json()),
+          fetch(WORKER_URL + "?action=riwayat_kas").then(r => r.json()),
+          fetch(WORKER_URL + "?action=riwayat_fitrah").then(r => r.json()),
+          fetch(WORKER_URL + "?action=mustahik").then(r => r.json())
+        ]);
+
+        if (resDash.status === "success") {
+          const d = resDash.data;
+          appConfig = d.config;
+          updateLabelTarifFitrah();
+
+          // ATUR TAMPILAN BAGIAN FITRAH PUBLIK & WARNA SAKELAR (ON / OFF)
+          const isFitrahOn = (d.mode_fitrah === "ON");
+          const secFitrah = document.getElementById("section-fitrah-publik");
+          if (secFitrah) secFitrah.style.display = isFitrahOn ? "block" : "none";
+
+          const btnMode = document.getElementById("btn-toggle-fitrah");
+          if (btnMode) {
+            btnMode.innerText = isFitrahOn ? "🌙 Fitrah: ON" : "🌙 Fitrah: OFF";
+            btnMode.dataset.status = isFitrahOn ? "ON" : "OFF";
+            btnMode.style.background = isFitrahOn ? "var(--green-logo)" : "var(--green-soft)";
+            btnMode.style.color = isFitrahOn ? "#FFFFFF" : "var(--green-deep)";
+          }
+
+          document.getElementById("card-total-kas").innerText = rp(d.arus_kas.saldo_total);
+          document.getElementById("card-posisi-fisik").innerText = "Tunai: " + rp(d.posisi_kas.Tunai) + " • Bank: " + rp(d.posisi_kas.Bank);
+          document.getElementById("card-operasional").innerText = rp(d.dompet.Operasional);
+          document.getElementById("card-wakaf").innerText = rp(d.dompet.Wakaf);
+          document.getElementById("card-zakat").innerText = rp(d.dompet.Zakat);
+
+          if (d.link_rek_koran) {
+            const btnRk = document.getElementById("btn-rek-koran");
+            btnRk.href = d.link_rek_koran;
+            btnRk.style.display = "inline-flex";
+            document.getElementById("rk-link").value = d.link_rek_koran;
+          }
+
+          document.getElementById("badge-jiwa").innerText = d.fitrah.total_jiwa + " Jiwa Muzaki";
+          document.getElementById("fitrah-beras-total").innerText = d.fitrah.total_beras_baku_kg + " Kg";
+          document.getElementById("fitrah-beras-rincian").innerText = "Fisik: " + d.fitrah.rincian_fisik.kg_murni + " Kg + " + d.fitrah.rincian_fisik.liter_murni + " Liter";
+          document.getElementById("fitrah-uang-total").innerText = rp(d.fitrah.uang_masuk_rp);
+          document.getElementById("fitrah-uang-sisa").innerText = "Sisa belum salur: " + rp(d.fitrah.sisa_uang_rp);
+          document.getElementById("fitrah-distribusi").innerText = d.distribusi.sudah_terima + " / " + d.distribusi.total_mustahik + " KK";
+          document.getElementById("fitrah-beras-sisa").innerText = "Sisa stok beras: " + d.fitrah.sisa_beras_kg + " Kg";
+        }
+
+        if (resKas.status === "success") {
+          document.getElementById("tabel-kas").innerHTML = resKas.data.map(k =>
+            '<tr>' +
+              '<td style="font-size:12px; color:var(--text-muted)">' + String(k.tanggal).slice(0,10) + '</td>' +
+              '<td><span class="coa-code">' + (k.kode_coa || '-') + '</span> <strong>' + (k.nama_coa || '') + '</strong></td>' +
+              '<td>' + k.ket + '<br><span style="font-size:11px; color:var(--text-muted)">' + k.nama + ' • ' + k.metode + '</span></td>' +
+              '<td><span class="badge">' + k.dompet + '</span></td>' +
+              '<td><span class="' + (k.arus === 'Debet' ? 'tag-in' : 'tag-out') + '">' + (k.arus === 'Debet' ? 'D ' : 'K ') + rp(k.nominal) + '</span></td>' +
+            '</tr>'
+          ).join("") || '<tr><td colspan="5" style="text-align:center;">Belum ada transaksi kas DKM</td></tr>';
+        }
+
+        if (resFitrah.status === "success") {
+          document.getElementById("tabel-fitrah").innerHTML = resFitrah.data.map(r =>
+            '<tr><td><strong>' + r.nama + '</strong> (' + r.blok + ')</td><td>' + r.jiwa + '</td><td style="font-weight:700; color:var(--green-logo)">' + (r.satuan === 'Rp' ? rp(r.jumlah_asli) : r.jumlah_asli + ' ' + r.satuan) + '</td></tr>'
+          ).join("") || '<tr><td colspan="3" style="text-align:center;">Belum ada setoran</td></tr>';
+        }
+
+        if (resMustahik.status === "success") {
+          document.getElementById("tabel-mustahik").innerHTML = resMustahik.data.map(m =>
+            '<tr><td><strong>' + m.nama + '</strong> (' + m.asnaf + ')</td><td>' + m.beras_kg + ' Kg + ' + rp(m.uang_rp) + '</td><td>' + (m.status === "Tersalurkan" ? '<span class="tag-in">✓ Selesai</span>' : '<button onclick="salurkan(\'' + m.id + '\')" class="btn-salur">Salurkan</button>') + '</td></tr>'
+          ).join("") || '<tr><td colspan="3" style="text-align:center;">Belum ada data mustahik</td></tr>';
+        }
+      } catch (e) { console.error(e); }
+    }
+
+
+    function previewExcel(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === "undefined") {
+        return alert("Library Excel sedang dimuat, tunggu 2 detik lalu pilih file kembali.");
+      }
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const wb = XLSX.read(evt.target.result, { type: "binary" });
+        let bestSheet = wb.Sheets[wb.SheetNames[0]];
+        let maxRows = 0;
+        wb.SheetNames.forEach(name => {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: "" });
+          if (rows.length > maxRows) { maxRows = rows.length; bestSheet = wb.Sheets[name]; }
+        });
+
+        rawExcelRows = XLSX.utils.sheet_to_json(bestSheet, { header: 1, defval: "" });
+        if (rawExcelRows.length === 0) return alert("File Excel kosong!");
+
+        let autoHeader = 0;
+        for (let i = 0; i < Math.min(rawExcelRows.length, 35); i++) {
+          const rStr = rawExcelRows[i].join(" ").toLowerCase();
+          if ((rStr.includes("tgl") || rStr.includes("tanggal") || rStr.includes("date") || rStr.includes("waktu")) &&
+              (rStr.includes("ket") || rStr.includes("uraian") || rStr.includes("desc") || rStr.includes("transaksi") || rStr.includes("debit") || rStr.includes("kredit") || rStr.includes("credit") || rStr.includes("mutasi"))) {
+            autoHeader = i;
+            break;
+          }
+        }
+
+        const selHeader = document.getElementById("map-header");
+        selHeader.innerHTML = rawExcelRows.slice(0, 30).map((r, idx) =>
+          '<option value="' + idx + '"' + (idx === autoHeader ? ' selected' : '') + '>Baris ' + (idx + 1) + ': ' + r.filter(Boolean).slice(0, 3).join(" | ").slice(0, 35) + '</option>'
+        ).join("");
+
+        document.getElementById("rk-mapper").style.display = "block";
+        isiDropdownKolomBank(autoHeader);
+      };
+      reader.readAsBinaryString(file);
+    }
+
+    function isiDropdownKolomBank(headerIdx) {
+      const headers = rawExcelRows[headerIdx] || [];
+      const colOptions = '<option value="-1">-- Tidak Ada --</option>' + headers.map((h, idx) =>
+        '<option value="' + idx + '">Kolom ' + (idx + 1) + ' (' + (String(h).trim() || 'Kosong') + ')</option>'
+      ).join("");
+
+      ["map-tgl", "map-ket", "map-kredit", "map-debit"].forEach(id => document.getElementById(id).innerHTML = colOptions);
+
+            headers.forEach((h, idx) => {
+        const s = String(h).toLowerCase();
+        if (s.includes("tgl") || s.includes("tanggal") || s.includes("date") || s.includes("waktu")) {
+          document.getElementById("map-tgl").value = idx;
+        } else if (s.includes("ket") || s.includes("uraian") || s.includes("desc") || s.includes("remark") || s.includes("berita")) {
+          document.getElementById("map-ket").value = idx;
+        }
+        if (s.includes("kredit") || s.includes("credit") || s.includes("masuk") || s === "cr") document.getElementById("map-kredit").value = idx;
+        if (s.includes("debit") || s.includes("debet") || s.includes("keluar") || s === "db") document.getElementById("map-debit").value = idx;
+      });
+
+
+      terapkanMappingBank();
+    }
+
+    function terapkanMappingBank() {
+      const headerIdx = Number(document.getElementById("map-header").value);
+      if (document.activeElement && document.activeElement.id === "map-header") {
+        return isiDropdownKolomBank(headerIdx);
+      }
+
+      const idxTgl = Number(document.getElementById("map-tgl").value);
+      const idxKet = Number(document.getElementById("map-ket").value);
+      const idxKredit = Number(document.getElementById("map-kredit").value);
+      const idxDebit = Number(document.getElementById("map-debit").value);
+
+      const parseAngka = (val) => {
+        if (typeof val === "number") return Math.abs(val);
+        let s = String(val || "0").trim();
+        if (s.includes(",") && s.includes(".")) {
+          s = (s.lastIndexOf(",") > s.lastIndexOf(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+        } else if (s.includes(",") && !s.includes(".")) {
+          const p = s.split(",");
+          s = (p[p.length - 1].length === 2) ? s.replace(",", ".") : s.replace(/,/g, "");
+        }
+        return Math.abs(Number(s.replace(/[^0-9.-]+/g, "")) || 0);
+      };
+
+      dataMutasiSiapUpload = [];
+      for (let i = headerIdx + 1; i < rawExcelRows.length; i++) {
+        const r = rawExcelRows[i];
+        if (!r || r.length === 0) continue;
+        const tgl = idxTgl >= 0 ? String(r[idxTgl] || "").trim() : "";
+        const ket = idxKet >= 0 ? String(r[idxKet] || "").trim() : "Mutasi Rekening Bank";
+        if (ket.toLowerCase().includes("saldo awal") || ket.toLowerCase().includes("saldo akhir") || ket.toLowerCase().includes("total")) continue;
+
+        const kredit = idxKredit >= 0 ? parseAngka(r[idxKredit]) : 0;
+        const debit = idxDebit >= 0 ? parseAngka(r[idxDebit]) : 0;
+
+        if (kredit > 0) {
+          dataMutasiSiapUpload.push({
+            checked: true, tanggal: tgl, ket: ket || "Mutasi Masuk Bank", arus_kas: "Debet",
+            kode_coa: "4-103", nama_coa: "Infak Donatur Tetap Bulanan", dompet: "Operasional", nominal: kredit
+          });
+        }
+        if (debit > 0) {
+          dataMutasiSiapUpload.push({
+            checked: true, tanggal: tgl, ket: ket || "Mutasi Keluar Bank", arus_kas: "Kredit",
+            kode_coa: "5-106", nama_coa: "Biaya Administrasi Bank", dompet: "Operasional", nominal: debit
+          });
+        }
+      }
+      renderTabelPreviewRek();
+    }
+
+
+
+
+        function renderTabelPreviewRek() {
+      const wrap = document.getElementById("rk-table-wrap");
+      const listEl = document.getElementById("rk-card-list");
+      
+      if (dataMutasiSiapUpload.length === 0) {
+        wrap.style.display = "none";
+        return;
+      }
+      wrap.style.display = "block";
+
+      listEl.innerHTML = dataMutasiSiapUpload.map((item, idx) => {
+        if (item.checked === undefined) item.checked = true;
+        const isMasuk = (item.arus_kas === "Debet");
+        const listCoa = MASTER_COA[item.arus_kas] || [];
+        
+        const optionsHtml = listCoa.map(c =>
+          '<option value="' + c.kode + '" data-nama="' + c.nama + '" data-dompet="' + c.dompet + '"' + (c.kode === item.kode_coa ? ' selected' : '') + '>' + c.kode + ' - ' + c.nama + '</option>'
+        ).join("");
+
+        return '<div style="background:' + (item.checked ? '#FFFFFF' : '#F3F4F6') + '; border:1px solid var(--border-soft); border-radius:12px; padding:14px; opacity:' + (item.checked ? '1' : '0.65') + '; box-shadow:0 1px 4px rgba(0,0,0,0.03);">' +
+          // BARIS ATAS: CHECKBOX + TANGGAL + NOMINAL BISA DIKLIK TUKAR +/-
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">' +
+            '<div style="display:flex; align-items:center; gap:10px;">' +
+              '<input type="checkbox" ' + (item.checked ? 'checked' : '') + ' onchange="toggleBarisRek(' + idx + ', this.checked)" style="width:18px; height:18px; accent-color:var(--green-logo); cursor:pointer;">' +
+              '<input type="text" value="' + item.tanggal + '" onchange="updateBarisRek(' + idx + ', \'tanggal\', this.value)" style="padding:5px 10px; font-size:12px; font-weight:600; width:175px; background:var(--bg-base); border:1px solid var(--border-soft); border-radius:6px;">' +
+            '</div>' +
+            '<button type="button" onclick="tukarArusRek(' + idx + ')" title="Klik untuk tukar Masuk (+) / Keluar (-)" style="background:' + (isMasuk ? 'var(--green-soft)' : '#FEE2E2') + '; color:' + (isMasuk ? 'var(--green-logo)' : 'var(--red-out)') + '; border:1px solid ' + (isMasuk ? '#B7DEC7' : '#FECACA') + '; padding:5px 10px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; text-decoration:underline;">' +
+              (isMasuk ? '+ ' : '- ') + rp(item.nominal) +
+            '</button>' +
+          '</div>' +
+          // BARIS TENGAH: URAIAN / NAMA TRANSAKSI (BISA DIEDIT LANGSUNG)
+          '<div style="margin-bottom:8px;">' +
+            '<input type="text" value="' + item.ket.replace(/"/g, '&quot;') + '" placeholder="Lengkapi nama donatur / keterangan transaksi..." onchange="updateBarisRek(' + idx + ', \'ket\', this.value)" style="width:100%; padding:9px 12px; font-size:13px; background:var(--bg-ivory); border:1px solid #E2DDD0; border-radius:8px;">' +
+          '</div>' +
+          // BARIS BAWAH: DROPDOWN PILIHAN COA (OTOMATIS SESUAI +/-)
+          '<div>' +
+            '<select onchange="updateCoaBarisRek(' + idx + ', this)" style="width:100%; padding:9px 12px; font-size:13px; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:8px; font-weight:600; color:var(--text-dark);">' + optionsHtml + '</select>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      hitungRingkasanRek();
+    }
+
+    function tukarArusRek(idx) {
+      const item = dataMutasiSiapUpload[idx];
+      if (item.arus_kas === "Debet") {
+        item.arus_kas = "Kredit";
+        item.kode_coa = "5-106";
+        item.nama_coa = "Biaya Administrasi Bank";
+        item.dompet = "Operasional";
+      } else {
+        item.arus_kas = "Debet";
+        item.kode_coa = "4-103";
+        item.nama_coa = "Infak Donatur Tetap Bulanan";
+        item.dompet = "Operasional";
+      }
+      renderTabelPreviewRek();
+    }
+
+    function toggleBarisRek(idx, isChecked) {
+      dataMutasiSiapUpload[idx].checked = isChecked;
+      renderTabelPreviewRek();
+    }
+
+    function toggleSemuaBarisRek(isChecked) {
+      dataMutasiSiapUpload.forEach(item => item.checked = isChecked);
+      renderTabelPreviewRek();
+    }
+
+    function updateBarisRek(idx, field, val) {
+      dataMutasiSiapUpload[idx][field] = val;
+    }
+
+    function updateCoaBarisRek(idx, sel) {
+      const opt = sel.options[sel.selectedIndex];
+      dataMutasiSiapUpload[idx].kode_coa = sel.value;
+      dataMutasiSiapUpload[idx].nama_coa = opt.getAttribute("data-nama");
+      dataMutasiSiapUpload[idx].dompet = opt.getAttribute("data-dompet");
+    }
+
+    function hitungRingkasanRek() {
+      const terpilih = dataMutasiSiapUpload.filter(i => i.checked);
+      let sumIn = 0, sumOut = 0;
+      terpilih.forEach(i => {
+        if (i.arus_kas === "Debet") sumIn += i.nominal;
+        else sumOut += i.nominal;
+      });
+      document.getElementById("rk-preview").innerText = dataMutasiSiapUpload.length + " transaksi terbaca (klik nominal jika ingin tukar +/-):";
+      document.getElementById("rk-count-checked").innerText = terpilih.length;
+      document.getElementById("rk-sum-in").innerText = rp(sumIn);
+      document.getElementById("rk-sum-out").innerText = rp(sumOut);
+    }
+
+    function uploadMutasiExcel() {
+      const terpilih = dataMutasiSiapUpload.filter(i => i.checked).map(i => ({
+        tanggal: i.tanggal,
+        nama: "Mutasi Rekening",
+        ket: i.ket,
+        arus_kas: i.arus_kas,
+        kode_coa: i.kode_coa,
+        nama_coa: i.nama_coa,
+        dompet: i.dompet,
+        nominal: i.nominal
+      }));
+
+      if (terpilih.length === 0) return alert("Centang minimal 1 transaksi untuk disimpan!");
+      if (confirm("Simpan " + terpilih.length + " transaksi terpilih ke Buku Kas DKM?")) {
+        postData({ action: "import_rek_koran", rows: terpilih });
+      }
+    }
+
+
+    function updateBarisRek(idx, field, val) {
+      dataMutasiSiapUpload[idx][field] = val;
+    }
+
+    function updateCoaBarisRek(idx, sel) {
+      const opt = sel.options[sel.selectedIndex];
+      dataMutasiSiapUpload[idx].kode_coa = sel.value;
+      dataMutasiSiapUpload[idx].nama_coa = opt.getAttribute("data-nama");
+      dataMutasiSiapUpload[idx].dompet = opt.getAttribute("data-dompet");
+    }
+
+    function hapusBarisRek(idx) {
+      dataMutasiSiapUpload.splice(idx, 1);
+      renderTabelPreviewRek();
+    }
+
+    function uploadMutasiExcel() {
+      if (dataMutasiSiapUpload.length === 0) return alert("Tidak ada baris mutasi untuk disimpan!");
+      if (confirm("Simpan " + dataMutasiSiapUpload.length + " transaksi yang sudah diedit ke Buku Kas DKM?")) {
+        postData({ action: "import_rek_koran", rows: dataMutasiSiapUpload });
+      }
+    }
+
+
+    function hitungOtomatisFitrah() {
+      const jiwa = Number(document.getElementById("f-jiwa").value) || 0;
+      const bentuk = document.getElementById("f-bentuk").value;
+      const inputJml = document.getElementById("f-jumlah");
+      if (bentuk === "Uang") inputJml.value = jiwa * appConfig.HARGA_FITRAH_UANG;
+      if (bentuk === "Beras Kg") inputJml.value = (jiwa * appConfig.TAKARAN_BERAS_KG).toFixed(2);
+      if (bentuk === "Beras Liter") inputJml.value = (jiwa * appConfig.TAKARAN_BERAS_LTR).toFixed(2);
+    }
+
+    async function postData(payload) {
+      payload.pin = document.getElementById("admin-pin").value;
+      payload.petugas = document.getElementById("admin-nama").value || "Bendahara";
+      if (!payload.pin) return alert("Masukkan PIN Bendahara terlebih dahulu!");
+      const res = await fetch(WORKER_URL, { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
+      alert(res.message || (res.status === "success" ? "Berhasil!" : "Gagal!"));
+      if (res.status === "success") { tutupModalAdmin(); loadAllData(); }
+    }
+
+    function kirimKasDkm(e) {
+      e.preventDefault();
+      const sel = document.getElementById("d-coa");
+      const opt = sel.options[sel.selectedIndex];
+      postData({
+        action: "tambah_kas_dkm", arus_kas: document.getElementById("d-arus").value,
+        dompet: document.getElementById("d-dompet").value, kode_coa: sel.value,
+        nama_coa: opt.getAttribute("data-nama"), metode_kas: document.getElementById("d-metode").value,
+        nominal: document.getElementById("d-nominal").value, nama_donatur: document.getElementById("d-nama").value,
+        keterangan: document.getElementById("d-ket").value
+      });
+    }
+
+    function kirimFitrah(e) { e.preventDefault(); postData({ action: "tambah_fitrah", nama_kk: document.getElementById("f-nama").value, blok_alamat: document.getElementById("f-blok").value, jml_jiwa: document.getElementById("f-jiwa").value, bentuk_bayar: document.getElementById("f-bentuk").value, input_asli: document.getElementById("f-jumlah").value }); }
+    function kirimMustahik(e) { e.preventDefault(); postData({ action: "tambah_mustahik", nama_mustahik: document.getElementById("m-nama").value, kategori_asnaf: document.getElementById("m-asnaf").value, alamat: document.getElementById("m-alamat").value, jatah_beras_kg: document.getElementById("m-beras").value, jatah_uang_rp: document.getElementById("m-uang").value }); }
+
+    var aksiSetelahPin = null;
+    var roleAktif = "";
+
+    function bukaModalPin(callback, judulModal) {
+      aksiSetelahPin = callback;
+      const judulEl = document.getElementById("modal-pin").querySelector("h3");
+      if (judulEl) judulEl.innerText = judulModal;
+      document.getElementById("input-pin-modal").value = "";
+      document.getElementById("modal-pin").classList.add("active");
+      setTimeout(() => document.getElementById("input-pin-modal").focus(), 100);
+    }
+
+    function tutupModalPin() {
+      document.getElementById("modal-pin").classList.remove("active");
+    }
+
+    async function prosesLoginPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("input-pin-modal").value;
+      if (!pin) return;
+
+      const btnSubmit = e.target.querySelector('button[type="submit"]');
+      const teksAsli = btnSubmit.innerText;
+      btnSubmit.innerText = "Mengecek...";
+      btnSubmit.disabled = true;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "cek_pin", pin: pin })
+        }).then(r => r.json());
+
+        if (res.status === "success") {
+          pinAmilTersimpan = pin;
+          document.getElementById("admin-pin").value = pin;
+          tutupModalPin();
+          if (aksiSetelahPin) aksiSetelahPin(res.role);
+        } else {
+          alert(res.message || "Akses Ditolak! PIN salah.");
+        }
+      } catch (err) {
+        alert("Gagal memverifikasi PIN: " + err.message);
+      } finally {
+        btnSubmit.innerText = teksAsli;
+        btnSubmit.disabled = false;
+      }
+    }
+
+    function bukaModalRole(targetRole) {
+      const labelJudul = {
+        superadmin: "👑 Login Admin DKM",
+        bendahara: "🔐 Login Bendahara DKM",
+        amil: "🕌 Login Tim Amil UPZ"
+      };
+      bukaModalPin((roleDariServer) => {
+        if (roleDariServer !== targetRole) {
+          return alert("Akses Ditolak! PIN yang dimasukkan bukan milik akun " + targetRole.toUpperCase() + ".");
+        }
+        terapkanHakAksesRole(roleDariServer);
+        document.getElementById("modal-admin").classList.add("active");
+      }, labelJudul[targetRole]);
+    }
+
+    function setTampil(id, nilaiDisplay) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = nilaiDisplay;
+    }
+
+    function terapkanHakAksesRole(role) {
+      roleAktif = role;
+      const isAdmin = (role === "superadmin");
+      const isBendahara = (role === "bendahara");
+      const isAmil = (role === "amil");
+
+      // Tab menu (tanpa nomor)
+      setTampil("btn-tab-dkm", (isAdmin || isBendahara) ? "block" : "none");
+      setTampil("btn-tab-rekkoran", (isAdmin || isBendahara) ? "block" : "none");
+      setTampil("btn-tab-fitrah", (isAdmin || isAmil) ? "block" : "none");
+      setTampil("btn-tab-mustahik", (isAdmin || isAmil) ? "block" : "none");
+
+      // Tombol kontrol atas modal
+      setTampil("btn-toggle-fitrah", (isAdmin || isAmil) ? "inline-block" : "none");
+      setTampil("btn-admin-pin-bendahara", isAdmin ? "inline-block" : "none");
+      setTampil("btn-admin-pin-amil", isAdmin ? "inline-block" : "none");
+
+      // Tombol Ubah Tarif Fitrah khusus Admin DKM
+      const boxTarif = document.getElementById("box-tarif-fitrah");
+      if (boxTarif && boxTarif.querySelector("button")) {
+        boxTarif.querySelector("button").style.display = isAdmin ? "inline-block" : "none";
+      }
+
+      const judulPanel = {
+        superadmin: "👑 Panel Kontrol Admin DKM",
+        bendahara: "🔐 Panel Bendahara DKM Riyadhul Jannah",
+        amil: "🕌 Panel Tim Amil UPZ"
+      };
+      const judulModalAdmin = document.querySelector("#modal-admin h3, #modal-admin h2");
+      if (judulModalAdmin) judulModalAdmin.innerText = judulPanel[role];
+
+      pilihTab(isAmil ? "fitrah" : "dkm");
+            // Kotak input nama petugas hanya muncul saat Tim Amil yang masuk
+      setTampil("box-nama-petugas", isAmil ? "block" : "none");
+      const inpNama = document.getElementById("admin-nama");
+      if (inpNama) {
+        inpNama.value = isAmil ? "" : (isBendahara ? "Bendahara DKM" : "Admin DKM");
+      }
+
+    }
+
+
+        var targetRoleGantiPin = "";
+    function bukaGantiPinRole(target) {
+      targetRoleGantiPin = target;
+      const judulMap = {
+        superadmin: "👑 Ganti PIN Admin DKM",
+        bendahara: "🔐 Atur PIN Bendahara DKM",
+        amil: "🕌 Atur PIN Tim Amil UPZ"
+      };
+      const judulModalPin = document.querySelector("#modal-pin-amil h3, #modal-pin-amil h2");
+      if (judulModalPin) judulModalPin.innerText = judulMap[target];
+      const inp = document.getElementById("pin-amil-baru-input");
+      if (inp) inp.value = "";
+      const mdl = document.getElementById("modal-pin-amil");
+      if (mdl) mdl.classList.add("active");
+      setTimeout(() => { if (inp) inp.focus(); }, 100);
+    }
+
+    async function prosesSimpanPinAmil() {
+      const pinBaru = document.getElementById("pin-amil-baru-input").value;
+      const pinPengirim = document.getElementById("admin-pin").value || pinAmilTersimpan;
+      if (!pinBaru || pinBaru.length < 4) return alert("PIN baru minimal 4 karakter!");
+
+      const btn = document.getElementById("btn-simpan-pin-amil");
+      btn.innerText = "Menyimpan...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "ganti_pin_role",
+            pin: pinPengirim,
+            target_role: targetRoleGantiPin,
+            pin_baru: pinBaru
+          })
+        }).then(r => r.json());
+
+        alert(res.message);
+        if (res.status === "success") {
+          if (targetRoleGantiPin === roleAktif) {
+            pinAmilTersimpan = pinBaru;
+            document.getElementById("admin-pin").value = pinBaru;
+          }
+          document.getElementById("modal-pin-amil").classList.remove("active");
+        }
+      } catch (err) {
+        alert("Gagal menyimpan PIN: " + err.message);
+      } finally {
+        btn.innerText = "Simpan PIN";
+        btn.disabled = false;
+      }
+    }
+
+    function bukaModalAdmin() {
+      if (!pinAmilTersimpan) {
+        return bukaModalPin(() => document.getElementById("modal-admin").classList.add("active"));
+      }
+      document.getElementById("admin-pin").value = pinAmilTersimpan;
+      document.getElementById("modal-admin").classList.add("active");
+    }
+
+    function salurkan(id) {
+      const jalankanSalur = () => {
+        if (confirm("Tandai zakat untuk mustahik ini sudah tersalurkan?")) {
+          postData({ action: "salurkan_mustahik", id_mustahik: id });
+        }
+      };
+      if (!pinAmilTersimpan) return bukaModalPin(jalankanSalur);
+      jalankanSalur();
+    }
+
+
+        function toggleMata(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (el.type === "password") {
+        el.type = "text";
+        btn.innerText = "🙈";
+      } else {
+        el.type = "password";
+        btn.innerText = "👁️";
+      }
+    }
+
+    function gantiPinAmil() {
+      document.getElementById("pin-lama-input").value = "";
+      document.getElementById("pin-baru-input").value = "";
+      document.getElementById("modal-ganti-pin").classList.add("active");
+    }
+
+        async function prosesGantiPin() {
+      const pinLama = document.getElementById("pin-lama-input").value;
+      const pinBaru = document.getElementById("pin-baru-input").value;
+      if (!pinLama || !pinBaru) return alert("Isi PIN Lama dan PIN Baru terlebih dahulu!");
+      if (pinBaru.length < 4) return alert("PIN baru minimal 4 karakter!");
+
+      const btn = document.getElementById("btn-simpan-pin");
+      btn.innerText = "Menyimpan...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "ganti_pin", pin: pinLama, pin_baru: pinBaru })
+        }).then(r => r.json());
+
+        alert(res.message || "Selesai!");
+        if (res.status === "success") {
+          pinAmilTersimpan = pinBaru;
+          document.getElementById("admin-pin").value = pinBaru;
+          document.getElementById("modal-ganti-pin").classList.remove("active");
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server: " + err.message);
+      } finally {
+        btn.innerText = "Simpan PIN";
+        btn.disabled = false;
+      }
+    }
+
+    function tutupModalAdmin() { document.getElementById("modal-admin").classList.remove("active"); }
+        function pilihTab(tab) {
+      ["dkm", "rekkoran", "fitrah", "mustahik"].forEach(t => {
+        document.getElementById("form-" + t).style.display = (t === tab) ? "block" : "none";
+        document.getElementById("btn-tab-" + t).classList.toggle("active", t === tab);
+      });
+      document.getElementById("box-tarif-fitrah").style.display = (tab === "fitrah") ? "block" : "none";
+    }
+
+    function ubahModeFitrah() {
+      const btnMode = document.getElementById("btn-toggle-fitrah");
+      const saatIni = (btnMode && btnMode.dataset.status) ? btnMode.dataset.status : "OFF";
+      const statusBaru = (saatIni === "ON") ? "OFF" : "ON";
+      const pesan = (statusBaru === "ON")
+        ? "Aktifkan tampilan Zakat Fitrah & Mustahik di halaman utama sekarang?"
+        : "Sembunyikan tampilan Zakat Fitrah agar dashboard kembali fokus ke Keuangan DKM?";
+      if (confirm(pesan)) {
+        postData({ action: "toggle_mode_fitrah", status_fitrah: statusBaru });
+      }
+    }
+
+    function aturPinAmil() {
+      document.getElementById("pin-amil-baru-input").value = "";
+      document.getElementById("modal-pin-amil").classList.add("active");
+      setTimeout(() => document.getElementById("pin-amil-baru-input").focus(), 100);
+    }
+
+    filterCoaByArus();
+    loadAllData();
+  </script>
+</body>
+</html>
