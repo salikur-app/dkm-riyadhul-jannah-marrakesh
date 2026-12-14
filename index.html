@@ -6,6 +6,7 @@
   <title>ZISWAF Masjid Riyadhul Jannah - De Marrakesh</title>
   <link rel="icon" href="Logo_Masjid_RJ.jpeg">
   <script src="xlsx.full.min.js"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg-base: #F6F8F6; --bg-ivory: #FAF8F3; --card-white: #FFFFFF;
@@ -103,6 +104,18 @@
           <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Zakat Maal</div><div id="zis-maal-total" class="card-value" style="color:var(--green-logo)">Rp 0</div></div>
           <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Fidyah</div><div id="zis-fidyah-total" class="card-value" style="color:var(--green-logo)">Rp 0</div></div>
           <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Infak, Sedekah & Wakaf</div><div id="zis-infak-total" class="card-value" style="color:var(--gold-dome)">Rp 0</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:15px; color:var(--green-deep);">Grafik Perbandingan Pendapatan ZISWAF (Rupiah)</h3>
+            <p style="font-size:12px; color:var(--text-muted);">Evaluasi perolehan dana berdasarkan kategori ibadah</p>
+          </div>
+          <span id="badge-total-ziswaf-rp" class="badge" style="background:var(--gold-soft); color:#8F6519;">Total Uang: Rp 0</span>
+        </div>
+        <div style="position:relative; height:260px; width:100%;">
+          <canvas id="chart-ziswaf"></canvas>
         </div>
       </div>
 
@@ -339,7 +352,56 @@
     let pinAmilTersimpan = "";
     let dataMutasiSiapUpload = [];
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    let grafikZiswaf = null;
 
+    function renderGrafikZiswaf(d) {
+      const fitrahRp = Number(d.fitrah?.uang_masuk_rp || 0);
+      const maalRp = Number(d.zis_lainnya?.maal || 0);
+      const fidyahRp = Number(d.zis_lainnya?.fidyah || 0);
+      const infakRp = Number(d.zis_lainnya?.infak || 0);
+      const totalSemua = fitrahRp + maalRp + fidyahRp + infakRp;
+
+      const badgeTotal = document.getElementById("badge-total-ziswaf-rp");
+      if (badgeTotal) badgeTotal.innerText = "Total Uang: " + rp(totalSemua);
+
+      const ctx = document.getElementById("chart-ziswaf");
+      if (!ctx || typeof Chart === "undefined") return;
+
+      if (grafikZiswaf) grafikZiswaf.destroy();
+      grafikZiswaf = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Zakat Fitrah (Uang)", "Zakat Maal", "Fidyah", "Infak, Sedekah & Wakaf"],
+          datasets: [{
+            label: "Total Penerimaan (Rp)",
+            data: [fitrahRp, maalRp, fidyahRp, infakRp],
+            backgroundColor: ["#166534", "#15803D", "#0D9488", "#D97706"],
+            borderRadius: 8,
+            maxBarThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (item) => " " + rp(item.raw)
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: (val) => "Rp " + Number(val).toLocaleString("id-ID")
+              }
+            }
+          }
+        }
+      });
+    }
   
        async function loadAllData() {
       try {
