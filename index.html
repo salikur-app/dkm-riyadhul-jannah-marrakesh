@@ -370,28 +370,10 @@
       ]
     };
 
-    function filterCoaByArus() {
-      const arus = document.getElementById("d-arus").value;
-      const list = MASTER_COA[arus] || [];
-      document.getElementById("d-coa").innerHTML = list.map(c =>
-        '<option value="' + c.kode + '" data-nama="' + c.nama + '" data-dompet="' + c.dompet + '">' + c.kode + ' - ' + c.nama + '</option>'
-      ).join("");
-      autoSetDompet();
-    }
-
-    function autoSetDompet() {
-      const sel = document.getElementById("d-coa");
-      const opt = sel.options[sel.selectedIndex];
-      if (opt && opt.getAttribute("data-dompet")) {
-        document.getElementById("d-dompet").value = opt.getAttribute("data-dompet");
-      }
-    }
-
-            async function loadAllData() {
+       async function loadAllData() {
       try {
-        const [resDash, resKas, resFitrah, resMustahik] = await Promise.all([
+        const [resDash, resFitrah, resMustahik] = await Promise.all([
           fetch(WORKER_URL + "?action=dashboard").then(r => r.json()),
-          fetch(WORKER_URL + "?action=riwayat_kas").then(r => r.json()),
           fetch(WORKER_URL + "?action=riwayat_fitrah").then(r => r.json()),
           fetch(WORKER_URL + "?action=mustahik").then(r => r.json())
         ]);
@@ -400,36 +382,11 @@
           const d = resDash.data;
           appConfig = d.config;
           updateLabelTarifFitrah();
-       if (d.zis_lainnya) {
-         document.getElementById("zis-maal-total").innerText = rp(d.zis_lainnya.maal);
-         document.getElementById("zis-fidyah-total").innerText = rp(d.zis_lainnya.fidyah);
-         document.getElementById("zis-infak-total").innerText = rp(d.zis_lainnya.infak);
-       }
 
-          // ATUR TAMPILAN BAGIAN FITRAH PUBLIK & WARNA SAKELAR (ON / OFF)
-          const isFitrahOn = (d.mode_fitrah === "ON");
-          const secFitrah = document.getElementById("section-fitrah-publik");
-          if (secFitrah) secFitrah.style.display = isFitrahOn ? "block" : "none";
-
-          const btnMode = document.getElementById("btn-toggle-fitrah");
-          if (btnMode) {
-            btnMode.innerText = isFitrahOn ? "🌙 Fitrah: ON" : "🌙 Fitrah: OFF";
-            btnMode.dataset.status = isFitrahOn ? "ON" : "OFF";
-            btnMode.style.background = isFitrahOn ? "var(--green-logo)" : "var(--green-soft)";
-            btnMode.style.color = isFitrahOn ? "#FFFFFF" : "var(--green-deep)";
-          }
-
-          document.getElementById("card-total-kas").innerText = rp(d.arus_kas.saldo_total);
-          document.getElementById("card-posisi-fisik").innerText = "Tunai: " + rp(d.posisi_kas.Tunai) + " • Bank: " + rp(d.posisi_kas.Bank);
-          document.getElementById("card-operasional").innerText = rp(d.dompet.Operasional);
-          document.getElementById("card-wakaf").innerText = rp(d.dompet.Wakaf);
-          document.getElementById("card-zakat").innerText = rp(d.dompet.Zakat);
-
-          if (d.link_rek_koran) {
-            const btnRk = document.getElementById("btn-rek-koran");
-            btnRk.href = d.link_rek_koran;
-            btnRk.style.display = "inline-flex";
-            document.getElementById("rk-link").value = d.link_rek_koran;
+          if (d.zis_lainnya) {
+            document.getElementById("zis-maal-total").innerText = rp(d.zis_lainnya.maal);
+            document.getElementById("zis-fidyah-total").innerText = rp(d.zis_lainnya.fidyah);
+            document.getElementById("zis-infak-total").innerText = rp(d.zis_lainnya.infak);
           }
 
           document.getElementById("badge-jiwa").innerText = d.fitrah.total_jiwa + " Jiwa Muzaki";
@@ -439,18 +396,6 @@
           document.getElementById("fitrah-uang-sisa").innerText = "Sisa belum salur: " + rp(d.fitrah.sisa_uang_rp);
           document.getElementById("fitrah-distribusi").innerText = d.distribusi.sudah_terima + " / " + d.distribusi.total_mustahik + " KK";
           document.getElementById("fitrah-beras-sisa").innerText = "Sisa stok beras: " + d.fitrah.sisa_beras_kg + " Kg";
-        }
-
-        if (resKas.status === "success") {
-          document.getElementById("tabel-kas").innerHTML = resKas.data.map(k =>
-            '<tr>' +
-              '<td style="font-size:12px; color:var(--text-muted)">' + String(k.tanggal).slice(0,10) + '</td>' +
-              '<td><span class="coa-code">' + (k.kode_coa || '-') + '</span> <strong>' + (k.nama_coa || '') + '</strong></td>' +
-              '<td>' + k.ket + '<br><span style="font-size:11px; color:var(--text-muted)">' + k.nama + ' • ' + k.metode + '</span></td>' +
-              '<td><span class="badge">' + k.dompet + '</span></td>' +
-              '<td><span class="' + (k.arus === 'Debet' ? 'tag-in' : 'tag-out') + '">' + (k.arus === 'Debet' ? 'D ' : 'K ') + rp(k.nominal) + '</span></td>' +
-            '</tr>'
-          ).join("") || '<tr><td colspan="5" style="text-align:center;">Belum ada transaksi kas DKM</td></tr>';
         }
 
         if (resFitrah.status === "success") {
@@ -466,7 +411,6 @@
         }
       } catch (e) { console.error(e); }
     }
-
 
     function previewExcel(e) {
       const file = e.target.files[0];
@@ -508,220 +452,7 @@
       reader.readAsBinaryString(file);
     }
 
-    function isiDropdownKolomBank(headerIdx) {
-      const headers = rawExcelRows[headerIdx] || [];
-      const colOptions = '<option value="-1">-- Tidak Ada --</option>' + headers.map((h, idx) =>
-        '<option value="' + idx + '">Kolom ' + (idx + 1) + ' (' + (String(h).trim() || 'Kosong') + ')</option>'
-      ).join("");
-
-      ["map-tgl", "map-ket", "map-kredit", "map-debit"].forEach(id => document.getElementById(id).innerHTML = colOptions);
-
-            headers.forEach((h, idx) => {
-        const s = String(h).toLowerCase();
-        if (s.includes("tgl") || s.includes("tanggal") || s.includes("date") || s.includes("waktu")) {
-          document.getElementById("map-tgl").value = idx;
-        } else if (s.includes("ket") || s.includes("uraian") || s.includes("desc") || s.includes("remark") || s.includes("berita")) {
-          document.getElementById("map-ket").value = idx;
-        }
-        if (s.includes("kredit") || s.includes("credit") || s.includes("masuk") || s === "cr") document.getElementById("map-kredit").value = idx;
-        if (s.includes("debit") || s.includes("debet") || s.includes("keluar") || s === "db") document.getElementById("map-debit").value = idx;
-      });
-
-
-      terapkanMappingBank();
-    }
-
-    function terapkanMappingBank() {
-      const headerIdx = Number(document.getElementById("map-header").value);
-      if (document.activeElement && document.activeElement.id === "map-header") {
-        return isiDropdownKolomBank(headerIdx);
-      }
-
-      const idxTgl = Number(document.getElementById("map-tgl").value);
-      const idxKet = Number(document.getElementById("map-ket").value);
-      const idxKredit = Number(document.getElementById("map-kredit").value);
-      const idxDebit = Number(document.getElementById("map-debit").value);
-
-      const parseAngka = (val) => {
-        if (typeof val === "number") return Math.abs(val);
-        let s = String(val || "0").trim();
-        if (s.includes(",") && s.includes(".")) {
-          s = (s.lastIndexOf(",") > s.lastIndexOf(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
-        } else if (s.includes(",") && !s.includes(".")) {
-          const p = s.split(",");
-          s = (p[p.length - 1].length === 2) ? s.replace(",", ".") : s.replace(/,/g, "");
-        }
-        return Math.abs(Number(s.replace(/[^0-9.-]+/g, "")) || 0);
-      };
-
-      dataMutasiSiapUpload = [];
-      for (let i = headerIdx + 1; i < rawExcelRows.length; i++) {
-        const r = rawExcelRows[i];
-        if (!r || r.length === 0) continue;
-        const tgl = idxTgl >= 0 ? String(r[idxTgl] || "").trim() : "";
-        const ket = idxKet >= 0 ? String(r[idxKet] || "").trim() : "Mutasi Rekening Bank";
-        if (ket.toLowerCase().includes("saldo awal") || ket.toLowerCase().includes("saldo akhir") || ket.toLowerCase().includes("total")) continue;
-
-        const kredit = idxKredit >= 0 ? parseAngka(r[idxKredit]) : 0;
-        const debit = idxDebit >= 0 ? parseAngka(r[idxDebit]) : 0;
-
-        if (kredit > 0) {
-          dataMutasiSiapUpload.push({
-            checked: true, tanggal: tgl, ket: ket || "Mutasi Masuk Bank", arus_kas: "Debet",
-            kode_coa: "4-103", nama_coa: "Infak Donatur Tetap Bulanan", dompet: "Operasional", nominal: kredit
-          });
-        }
-        if (debit > 0) {
-          dataMutasiSiapUpload.push({
-            checked: true, tanggal: tgl, ket: ket || "Mutasi Keluar Bank", arus_kas: "Kredit",
-            kode_coa: "5-106", nama_coa: "Biaya Administrasi Bank", dompet: "Operasional", nominal: debit
-          });
-        }
-      }
-      renderTabelPreviewRek();
-    }
-
-
-
-
-        function renderTabelPreviewRek() {
-      const wrap = document.getElementById("rk-table-wrap");
-      const listEl = document.getElementById("rk-card-list");
-      
-      if (dataMutasiSiapUpload.length === 0) {
-        wrap.style.display = "none";
-        return;
-      }
-      wrap.style.display = "block";
-
-      listEl.innerHTML = dataMutasiSiapUpload.map((item, idx) => {
-        if (item.checked === undefined) item.checked = true;
-        const isMasuk = (item.arus_kas === "Debet");
-        const listCoa = MASTER_COA[item.arus_kas] || [];
-        
-        const optionsHtml = listCoa.map(c =>
-          '<option value="' + c.kode + '" data-nama="' + c.nama + '" data-dompet="' + c.dompet + '"' + (c.kode === item.kode_coa ? ' selected' : '') + '>' + c.kode + ' - ' + c.nama + '</option>'
-        ).join("");
-
-        return '<div style="background:' + (item.checked ? '#FFFFFF' : '#F3F4F6') + '; border:1px solid var(--border-soft); border-radius:12px; padding:14px; opacity:' + (item.checked ? '1' : '0.65') + '; box-shadow:0 1px 4px rgba(0,0,0,0.03);">' +
-          // BARIS ATAS: CHECKBOX + TANGGAL + NOMINAL BISA DIKLIK TUKAR +/-
-          '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">' +
-            '<div style="display:flex; align-items:center; gap:10px;">' +
-              '<input type="checkbox" ' + (item.checked ? 'checked' : '') + ' onchange="toggleBarisRek(' + idx + ', this.checked)" style="width:18px; height:18px; accent-color:var(--green-logo); cursor:pointer;">' +
-              '<input type="text" value="' + item.tanggal + '" onchange="updateBarisRek(' + idx + ', \'tanggal\', this.value)" style="padding:5px 10px; font-size:12px; font-weight:600; width:175px; background:var(--bg-base); border:1px solid var(--border-soft); border-radius:6px;">' +
-            '</div>' +
-            '<button type="button" onclick="tukarArusRek(' + idx + ')" title="Klik untuk tukar Masuk (+) / Keluar (-)" style="background:' + (isMasuk ? 'var(--green-soft)' : '#FEE2E2') + '; color:' + (isMasuk ? 'var(--green-logo)' : 'var(--red-out)') + '; border:1px solid ' + (isMasuk ? '#B7DEC7' : '#FECACA') + '; padding:5px 10px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; text-decoration:underline;">' +
-              (isMasuk ? '+ ' : '- ') + rp(item.nominal) +
-            '</button>' +
-          '</div>' +
-          // BARIS TENGAH: URAIAN / NAMA TRANSAKSI (BISA DIEDIT LANGSUNG)
-          '<div style="margin-bottom:8px;">' +
-            '<input type="text" value="' + item.ket.replace(/"/g, '&quot;') + '" placeholder="Lengkapi nama donatur / keterangan transaksi..." onchange="updateBarisRek(' + idx + ', \'ket\', this.value)" style="width:100%; padding:9px 12px; font-size:13px; background:var(--bg-ivory); border:1px solid #E2DDD0; border-radius:8px;">' +
-          '</div>' +
-          // BARIS BAWAH: DROPDOWN PILIHAN COA (OTOMATIS SESUAI +/-)
-          '<div>' +
-            '<select onchange="updateCoaBarisRek(' + idx + ', this)" style="width:100%; padding:9px 12px; font-size:13px; background:#FFFFFF; border:1px solid var(--border-soft); border-radius:8px; font-weight:600; color:var(--text-dark);">' + optionsHtml + '</select>' +
-          '</div>' +
-        '</div>';
-      }).join("");
-
-      hitungRingkasanRek();
-    }
-
-    function tukarArusRek(idx) {
-      const item = dataMutasiSiapUpload[idx];
-      if (item.arus_kas === "Debet") {
-        item.arus_kas = "Kredit";
-        item.kode_coa = "5-106";
-        item.nama_coa = "Biaya Administrasi Bank";
-        item.dompet = "Operasional";
-      } else {
-        item.arus_kas = "Debet";
-        item.kode_coa = "4-103";
-        item.nama_coa = "Infak Donatur Tetap Bulanan";
-        item.dompet = "Operasional";
-      }
-      renderTabelPreviewRek();
-    }
-
-    function toggleBarisRek(idx, isChecked) {
-      dataMutasiSiapUpload[idx].checked = isChecked;
-      renderTabelPreviewRek();
-    }
-
-    function toggleSemuaBarisRek(isChecked) {
-      dataMutasiSiapUpload.forEach(item => item.checked = isChecked);
-      renderTabelPreviewRek();
-    }
-
-    function updateBarisRek(idx, field, val) {
-      dataMutasiSiapUpload[idx][field] = val;
-    }
-
-    function updateCoaBarisRek(idx, sel) {
-      const opt = sel.options[sel.selectedIndex];
-      dataMutasiSiapUpload[idx].kode_coa = sel.value;
-      dataMutasiSiapUpload[idx].nama_coa = opt.getAttribute("data-nama");
-      dataMutasiSiapUpload[idx].dompet = opt.getAttribute("data-dompet");
-    }
-
-    function hitungRingkasanRek() {
-      const terpilih = dataMutasiSiapUpload.filter(i => i.checked);
-      let sumIn = 0, sumOut = 0;
-      terpilih.forEach(i => {
-        if (i.arus_kas === "Debet") sumIn += i.nominal;
-        else sumOut += i.nominal;
-      });
-      document.getElementById("rk-preview").innerText = dataMutasiSiapUpload.length + " transaksi terbaca (klik nominal jika ingin tukar +/-):";
-      document.getElementById("rk-count-checked").innerText = terpilih.length;
-      document.getElementById("rk-sum-in").innerText = rp(sumIn);
-      document.getElementById("rk-sum-out").innerText = rp(sumOut);
-    }
-
-    function uploadMutasiExcel() {
-      const terpilih = dataMutasiSiapUpload.filter(i => i.checked).map(i => ({
-        tanggal: i.tanggal,
-        nama: "Mutasi Rekening",
-        ket: i.ket,
-        arus_kas: i.arus_kas,
-        kode_coa: i.kode_coa,
-        nama_coa: i.nama_coa,
-        dompet: i.dompet,
-        nominal: i.nominal
-      }));
-
-      if (terpilih.length === 0) return alert("Centang minimal 1 transaksi untuk disimpan!");
-      if (confirm("Simpan " + terpilih.length + " transaksi terpilih ke Buku Kas DKM?")) {
-        postData({ action: "import_rek_koran", rows: terpilih });
-      }
-    }
-
-
-    function updateBarisRek(idx, field, val) {
-      dataMutasiSiapUpload[idx][field] = val;
-    }
-
-    function updateCoaBarisRek(idx, sel) {
-      const opt = sel.options[sel.selectedIndex];
-      dataMutasiSiapUpload[idx].kode_coa = sel.value;
-      dataMutasiSiapUpload[idx].nama_coa = opt.getAttribute("data-nama");
-      dataMutasiSiapUpload[idx].dompet = opt.getAttribute("data-dompet");
-    }
-
-    function hapusBarisRek(idx) {
-      dataMutasiSiapUpload.splice(idx, 1);
-      renderTabelPreviewRek();
-    }
-
-    function uploadMutasiExcel() {
-      if (dataMutasiSiapUpload.length === 0) return alert("Tidak ada baris mutasi untuk disimpan!");
-      if (confirm("Simpan " + dataMutasiSiapUpload.length + " transaksi yang sudah diedit ke Buku Kas DKM?")) {
-        postData({ action: "import_rek_koran", rows: dataMutasiSiapUpload });
-      }
-    }
-
-
-        function hitungOtomatisFitrah() {
+           function hitungOtomatisFitrah() {
       const jiwa = Number(document.getElementById("f-jiwa").value) || 0;
       const bentuk = document.getElementById("f-bentuk").value;
       const inputJml = document.getElementById("f-jumlah");
@@ -759,7 +490,7 @@
       });
     }
 
-        async function kirimFitrah(e) {
+      async function kirimFitrah(e) {
       e.preventDefault();
       const petugas = document.getElementById("admin-nama").value.trim();
       if (!petugas) return alert("Isi Nama Petugas Amil terlebih dahulu!");
@@ -789,6 +520,29 @@
       hitungOtomatisFitrah();
     }
 
+    function kirimMustahik(e) {
+      e.preventDefault();
+      postData({
+        action: "tambah_mustahik",
+        nama_mustahik: document.getElementById("m-nama").value,
+        kategori_asnaf: document.getElementById("m-asnaf").value,
+        alamat: document.getElementById("m-alamat").value,
+        jatah_beras_kg: document.getElementById("m-beras").value,
+        jatah_uang_rp: document.getElementById("m-uang").value
+      });
+    }
+
+    var aksiSetelahPin = null;
+    var roleAktif = "";
+
+    function bukaModalPin(callback, judulModal) {
+      aksiSetelahPin = callback;
+      const judulEl = document.querySelector("#modal-pin h3, #modal-pin h2");
+      if (judulEl) judulEl.innerText = judulModal;
+      document.getElementById("input-pin-modal").value = "";
+      document.getElementById("modal-pin").classList.add("active");
+      setTimeout(() => document.getElementById("input-pin-modal").focus(), 100);
+    }
 
     function tutupModalPin() {
       document.getElementById("modal-pin").classList.remove("active");
@@ -824,21 +578,6 @@
         btnSubmit.innerText = teksAsli;
         btnSubmit.disabled = false;
       }
-    }
-
-    function bukaModalRole(targetRole) {
-      const labelJudul = {
-        superadmin: "👑 Login Admin DKM",
-        bendahara: "🔐 Login Bendahara DKM",
-        amil: "🕌 Login Tim Amil UPZ"
-      };
-      bukaModalPin((roleDariServer) => {
-        if (roleDariServer !== targetRole) {
-          return alert("Akses Ditolak! PIN yang dimasukkan bukan milik akun " + targetRole.toUpperCase() + ".");
-        }
-        terapkanHakAksesRole(roleDariServer);
-        document.getElementById("modal-admin").classList.add("active");
-      }, labelJudul[targetRole]);
     }
 
     function setTampil(id, nilaiDisplay) {
@@ -1026,8 +765,7 @@
       setTimeout(() => document.getElementById("pin-amil-baru-input").focus(), 100);
     }
 
-    filterCoaByArus();
-        function cekJenisZis() {
+     function cekJenisZis() {
       const isFidyah = (document.getElementById("z-jenis").value === "Fidyah");
       document.getElementById("box-fidyah-hari").style.display = isFidyah ? "block" : "none";
       if (isFidyah) hitungFidyahAuto();
@@ -1038,7 +776,7 @@
       if (hari > 0) document.getElementById("z-nominal").value = hari * 25000;
     }
 
-        function cekMetodeZis() {
+    function cekMetodeZis() {
       const isTf = (document.getElementById("z-metode").value === "Transfer");
       const box = document.getElementById("box-bukti-zis");
       if (box) box.style.display = isTf ? "block" : "none";
