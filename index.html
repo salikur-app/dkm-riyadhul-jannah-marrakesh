@@ -849,6 +849,20 @@
       cekJenisZis();
       cekMetodeZis();
     }
+        function bukaModalRole(targetRole) {
+      const labelJudul = {
+        superadmin: "👑 Login Admin UPZ",
+        amil: "🕌 Login Tim Amil UPZ"
+      };
+      bukaModalPin((roleDariServer) => {
+        if (roleDariServer !== targetRole) {
+          return alert("Akses Ditolak! PIN yang dimasukkan bukan milik akun " + targetRole.toUpperCase() + ".");
+        }
+        terapkanHakAksesRole(roleDariServer);
+        document.getElementById("modal-admin").classList.add("active");
+      }, labelJudul[targetRole]);
+    }
+
     loadAllData();
   </script>
 </body>
