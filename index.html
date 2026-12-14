@@ -921,13 +921,17 @@
       }
     }
 
-    function tutupModalAdmin() { document.getElementById("modal-admin").classList.remove("active"); }
-        function pilihTab(tab) {
-      ["dkm", "rekkoran", "fitrah", "mustahik"].forEach(t => {
-        document.getElementById("form-" + t).style.display = (t === tab) ? "block" : "none";
-        document.getElementById("btn-tab-" + t).classList.toggle("active", t === tab);
+     function tutupModalAdmin() { document.getElementById("modal-admin").classList.remove("active"); }
+
+    function pilihTab(tab) {
+      ["fitrah", "mustahik"].forEach(t => {
+        const frm = document.getElementById("form-" + t);
+        const btn = document.getElementById("btn-tab-" + t);
+        if (frm) frm.style.display = (t === tab) ? "block" : "none";
+        if (btn) btn.classList.toggle("active", t === tab);
       });
-      document.getElementById("box-tarif-fitrah").style.display = (tab === "fitrah") ? "block" : "none";
+      const boxTarif = document.getElementById("box-tarif-fitrah");
+      if (boxTarif) boxTarif.style.display = (tab === "fitrah") ? "block" : "none";
     }
 
     function ubahModeFitrah() {
