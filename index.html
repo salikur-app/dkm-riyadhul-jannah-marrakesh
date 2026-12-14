@@ -218,9 +218,13 @@
             <option id="opt-fitrah-ltr" value="Beras Liter">Beras Literan (3.5 Liter/jiwa)</option>
           </select>
         </div>
-        <div class="form-group">
+          <div class="form-group">
           <label>Jumlah Diterima (Otomatis, bisa ditambah jika ada infak):</label>
           <input type="number" step="0.01" id="f-jumlah" required value="45000" style="font-weight:bold; color:var(--green-logo);">
+        </div>
+        <div id="box-bukti-fitrah" class="form-group" style="display:none; background:#F0FDF4; padding:10px; border-radius:8px; border:1px dashed var(--green-logo);">
+          <label style="font-size:12px; font-weight:700; color:var(--green-deep);">📸 Upload Bukti Transfer (Wajib):</label>
+          <input type="file" id="f-bukti" accept="image/*" style="margin-top:4px; font-size:12px;">
         </div>
         <button type="submit" class="btn btn-green">Simpan Zakat Fitrah</button>
       </form>
@@ -713,14 +717,21 @@
     }
 
 
-    function hitungOtomatisFitrah() {
+        function hitungOtomatisFitrah() {
       const jiwa = Number(document.getElementById("f-jiwa").value) || 0;
       const bentuk = document.getElementById("f-bentuk").value;
       const inputJml = document.getElementById("f-jumlah");
-      if (bentuk === "Uang") inputJml.value = jiwa * appConfig.HARGA_FITRAH_UANG;
+
+      if (bentuk === "Uang" || bentuk === "Uang Tunai" || bentuk === "Uang Transfer") {
+        inputJml.value = jiwa * appConfig.HARGA_FITRAH_UANG;
+      }
       if (bentuk === "Beras Kg") inputJml.value = (jiwa * appConfig.TAKARAN_BERAS_KG).toFixed(2);
       if (bentuk === "Beras Liter") inputJml.value = (jiwa * appConfig.TAKARAN_BERAS_LTR).toFixed(2);
+
+      const boxBukti = document.getElementById("box-bukti-fitrah");
+      if (boxBukti) boxBukti.style.display = (bentuk === "Uang Transfer") ? "block" : "none";
     }
+
 
     async function postData(payload) {
       payload.pin = document.getElementById("admin-pin").value;
@@ -744,20 +755,36 @@
       });
     }
 
-    function kirimFitrah(e) { e.preventDefault(); postData({ action: "tambah_fitrah", nama_kk: document.getElementById("f-nama").value, blok_alamat: document.getElementById("f-blok").value, jml_jiwa: document.getElementById("f-jiwa").value, bentuk_bayar: document.getElementById("f-bentuk").value, input_asli: document.getElementById("f-jumlah").value }); }
-    function kirimMustahik(e) { e.preventDefault(); postData({ action: "tambah_mustahik", nama_mustahik: document.getElementById("m-nama").value, kategori_asnaf: document.getElementById("m-asnaf").value, alamat: document.getElementById("m-alamat").value, jatah_beras_kg: document.getElementById("m-beras").value, jatah_uang_rp: document.getElementById("m-uang").value }); }
+        async function kirimFitrah(e) {
+      e.preventDefault();
+      const petugas = document.getElementById("admin-nama").value.trim();
+      if (!petugas) return alert("Isi Nama Petugas Amil terlebih dahulu!");
 
-    var aksiSetelahPin = null;
-    var roleAktif = "";
+      const bentuk = document.getElementById("f-bentuk").value;
+      const fileInput = document.getElementById("f-bukti");
+      let buktiBase64 = "";
 
-    function bukaModalPin(callback, judulModal) {
-      aksiSetelahPin = callback;
-      const judulEl = document.getElementById("modal-pin").querySelector("h3");
-      if (judulEl) judulEl.innerText = judulModal;
-      document.getElementById("input-pin-modal").value = "";
-      document.getElementById("modal-pin").classList.add("active");
-      setTimeout(() => document.getElementById("input-pin-modal").focus(), 100);
+      if (bentuk === "Uang Transfer") {
+        if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+          return alert("Wajib upload foto Bukti Transfer untuk metode Uang Transfer!");
+        }
+        buktiBase64 = await kompresGambarBase64(fileInput.files[0]);
+      }
+
+      await postData({
+        action: "tambah_fitrah",
+        nama_kk: document.getElementById("f-nama").value,
+        blok_alamat: document.getElementById("f-blok").value,
+        jml_jiwa: document.getElementById("f-jiwa").value,
+        bentuk_bayar: bentuk,
+        input_asli: document.getElementById("f-jumlah").value,
+        bukti_foto: buktiBase64,
+        petugas: petugas
+      });
+      e.target.reset();
+      hitungOtomatisFitrah();
     }
+
 
     function tutupModalPin() {
       document.getElementById("modal-pin").classList.remove("active");
@@ -1007,10 +1034,48 @@
       if (hari > 0) document.getElementById("z-nominal").value = hari * 25000;
     }
 
+        function cekMetodeZis() {
+      const isTf = (document.getElementById("z-metode").value === "Transfer");
+      const box = document.getElementById("box-bukti-zis");
+      if (box) box.style.display = isTf ? "block" : "none";
+    }
+
+    function kompresGambarBase64(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 800;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.7));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function submitZisLainnya(e) {
       e.preventDefault();
       const petugas = document.getElementById("admin-nama").value.trim();
       if (!petugas) return alert("Isi Nama Petugas Amil terlebih dahulu!");
+
+      const metode = document.getElementById("z-metode").value;
+      const fileInput = document.getElementById("z-bukti");
+      let buktiBase64 = "";
+
+      if (metode === "Transfer") {
+        if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+          return alert("Wajib upload foto Bukti Transfer untuk metode Transfer!");
+        }
+        buktiBase64 = await kompresGambarBase64(fileInput.files[0]);
+      }
 
       await postData({
         action: "tambah_zis_lainnya",
@@ -1018,13 +1083,15 @@
         nama_donatur: document.getElementById("z-nama").value,
         blok_alamat: document.getElementById("z-blok").value,
         jml_hari: document.getElementById("z-hari").value,
-        metode_kas: document.getElementById("z-metode").value,
+        metode_kas: metode,
         nominal: document.getElementById("z-nominal").value,
         keterangan: document.getElementById("z-ket").value,
+        bukti_foto: buktiBase64,
         petugas: petugas
       });
       e.target.reset();
       cekJenisZis();
+      cekMetodeZis();
     }
     loadAllData();
   </script>
