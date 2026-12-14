@@ -228,7 +228,7 @@
         </div>
         <button type="submit" class="btn btn-green">Simpan Zakat Fitrah</button>
       </form>
-      <!-- FORM ZIS LAINNYA -->
+            <!-- FORM ZIS LAINNYA -->
       <form id="form-zis" onsubmit="submitZisLainnya(event)" style="display:none; margin-top:14px;">
         <div class="form-group">
           <select id="z-jenis" onchange="cekJenisZis()" required>
@@ -246,11 +246,15 @@
           <input type="number" id="z-hari" min="1" placeholder="Jumlah Hari Puasa (misal: 30)" oninput="hitungFidyahAuto()">
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
-          <select id="z-metode">
+          <select id="z-metode" onchange="cekMetodeZis()">
             <option value="Tunai">Tunai</option>
             <option value="Transfer">Transfer</option>
           </select>
           <input type="number" id="z-nominal" min="1000" placeholder="Nominal (Rp)" required>
+        </div>
+        <div id="box-bukti-zis" class="form-group" style="display:none; background:#F0FDF4; padding:10px; border-radius:8px; border:1px dashed var(--green-logo);">
+          <label style="font-size:12px; font-weight:700; color:var(--green-deep);">📸 Upload Bukti Transfer (Wajib):</label>
+          <input type="file" id="z-bukti" accept="image/*" style="margin-top:4px; font-size:12px;">
         </div>
         <div class="form-group">
           <input type="text" id="z-ket" placeholder="Catatan tambahan (opsional)">
