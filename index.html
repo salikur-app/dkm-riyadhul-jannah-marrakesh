@@ -438,14 +438,34 @@
       if (boxBukti) boxBukti.style.display = (bentuk === "Uang Transfer") ? "block" : "none";
     }
 
-    async function postData(payload) {
-      payload.pin = document.getElementById("admin-pin").value;
-      payload.petugas = document.getElementById("admin-nama").value || "Bendahara";
-      if (!payload.pin) return alert("Masukkan PIN Bendahara terlebih dahulu!");
-      const res = await fetch(WORKER_URL, { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
-      alert(res.message || (res.status === "success" ? "Berhasil!" : "Gagal!"));
-      if (res.status === "success") { tutupModalAdmin(); loadAllData(); }
+       async function postData(payload) {
+      const pinAktif = document.getElementById("admin-pin").value || pinAmilTersimpan;
+      const petugasAktif = document.getElementById("admin-nama").value.trim() || "Petugas UPZ";
+
+      if (!pinAktif) {
+        alert("Sesi login habis, silakan masuk PIN kembali.");
+        return;
+      }
+
+      payload.pin = pinAktif;
+      payload.petugas = petugasAktif;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        }).then(r => r.json());
+
+        alert(res.message || "Berhasil diproses!");
+        if (res.status === "success") {
+          loadAllData();
+          // Panel Amil tetap terbuka & PIN tetap tersimpan agar siap input muzaki berikutnya
+        }
+      } catch (err) {
+        alert("Gagal mengirim data: " + err.message);
+      }
     }
+
 
     function kirimKasDkm(e) {
       e.preventDefault();
