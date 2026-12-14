@@ -97,6 +97,14 @@
           <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Penyaluran Mustahik</div><div id="fitrah-distribusi" class="card-value" style="color:var(--gold-dome)">0 / 0 KK</div><div id="fitrah-beras-sisa" class="card-sub">Sisa stok beras: 0 Kg</div></div>
         </div>
       </div>
+      <div class="card" style="margin-top:16px;">
+        <h3 style="font-size:15px; color:var(--green-deep); margin-bottom:10px;">Rekapitulasi Zakat Maal, Fidyah & Infak / Sedekah</h3>
+        <div class="grid-3">
+          <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Zakat Maal</div><div id="zis-maal-total" class="card-value" style="color:var(--green-logo)">Rp 0</div></div>
+          <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Fidyah</div><div id="zis-fidyah-total" class="card-value" style="color:var(--green-logo)">Rp 0</div></div>
+          <div class="stat-box"><div class="card-label" style="color:var(--text-muted)">Infak, Sedekah & Wakaf</div><div id="zis-infak-total" class="card-value" style="color:var(--gold-dome)">Rp 0</div></div>
+        </div>
+      </div>
 
       <div class="grid-2">
         <div class="card">
@@ -171,7 +179,8 @@
       </div>
 
             <div class="tab-row">
-        <button type="button" id="btn-tab-fitrah" onclick="pilihTab('fitrah')" class="tab-btn">Fitrah</button>
+        <button type="button" id="btn-tab-fitrah" onclick="pilihTab('fitrah')" class="tab-btn active">Fitrah</button>
+        <button type="button" id="btn-tab-zis" onclick="pilihTab('zis')" class="tab-btn">ZIS Lainnya</button>
         <button type="button" id="btn-tab-mustahik" onclick="pilihTab('mustahik')" class="tab-btn">Mustahik</button>
       </div>
 
@@ -214,6 +223,35 @@
           <input type="number" step="0.01" id="f-jumlah" required value="45000" style="font-weight:bold; color:var(--green-logo);">
         </div>
         <button type="submit" class="btn btn-green">Simpan Zakat Fitrah</button>
+      </form>
+      <!-- FORM ZIS LAINNYA -->
+      <form id="form-zis" onsubmit="submitZisLainnya(event)" style="display:none; margin-top:14px;">
+        <div class="form-group">
+          <select id="z-jenis" onchange="cekJenisZis()" required>
+            <option value="Infak & Sedekah">Infak & Sedekah</option>
+            <option value="Zakat Maal">Zakat Maal (Harta / Profesi)</option>
+            <option value="Fidyah">Fidyah (Pengganti Puasa)</option>
+            <option value="Wakaf Tunai">Wakaf Tunai</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+          <input type="text" id="z-nama" placeholder="Nama Muzaki / Donatur" required>
+          <input type="text" id="z-blok" placeholder="Blok / No. Rumah">
+        </div>
+        <div id="box-fidyah-hari" class="form-group" style="display:none;">
+          <input type="number" id="z-hari" min="1" placeholder="Jumlah Hari Puasa (misal: 30)" oninput="hitungFidyahAuto()">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+          <select id="z-metode">
+            <option value="Tunai">Tunai</option>
+            <option value="Transfer">Transfer</option>
+          </select>
+          <input type="number" id="z-nominal" min="1000" placeholder="Nominal (Rp)" required>
+        </div>
+        <div class="form-group">
+          <input type="text" id="z-ket" placeholder="Catatan tambahan (opsional)">
+        </div>
+        <button type="submit" class="btn btn-green" style="width:100%; justify-content:center;">Simpan Setoran ZIS</button>
       </form>
 
       <!-- FORM 4: MUSTAHIK -->
@@ -354,6 +392,11 @@
           const d = resDash.data;
           appConfig = d.config;
           updateLabelTarifFitrah();
+       if (d.zis_lainnya) {
+         document.getElementById("zis-maal-total").innerText = rp(d.zis_lainnya.maal);
+         document.getElementById("zis-fidyah-total").innerText = rp(d.zis_lainnya.fidyah);
+         document.getElementById("zis-infak-total").innerText = rp(d.zis_lainnya.infak);
+       }
 
           // ATUR TAMPILAN BAGIAN FITRAH PUBLIK & WARNA SAKELAR (ON / OFF)
           const isFitrahOn = (d.mode_fitrah === "ON");
@@ -921,8 +964,8 @@
 
      function tutupModalAdmin() { document.getElementById("modal-admin").classList.remove("active"); }
 
-    function pilihTab(tab) {
-      ["fitrah", "mustahik"].forEach(t => {
+        function pilihTab(tab) {
+      ["fitrah", "zis", "mustahik"].forEach(t => {
         const frm = document.getElementById("form-" + t);
         const btn = document.getElementById("btn-tab-" + t);
         if (frm) frm.style.display = (t === tab) ? "block" : "none";
@@ -931,6 +974,8 @@
       const boxTarif = document.getElementById("box-tarif-fitrah");
       if (boxTarif) boxTarif.style.display = (tab === "fitrah") ? "block" : "none";
     }
+
+
 
     function ubahModeFitrah() {
       const btnMode = document.getElementById("btn-toggle-fitrah");
@@ -951,6 +996,36 @@
     }
 
     filterCoaByArus();
+        function cekJenisZis() {
+      const isFidyah = (document.getElementById("z-jenis").value === "Fidyah");
+      document.getElementById("box-fidyah-hari").style.display = isFidyah ? "block" : "none";
+      if (isFidyah) hitungFidyahAuto();
+    }
+
+    function hitungFidyahAuto() {
+      const hari = Number(document.getElementById("z-hari").value) || 0;
+      if (hari > 0) document.getElementById("z-nominal").value = hari * 25000;
+    }
+
+    async function submitZisLainnya(e) {
+      e.preventDefault();
+      const petugas = document.getElementById("admin-nama").value.trim();
+      if (!petugas) return alert("Isi Nama Petugas Amil terlebih dahulu!");
+
+      await postData({
+        action: "tambah_zis_lainnya",
+        jenis_zis: document.getElementById("z-jenis").value,
+        nama_donatur: document.getElementById("z-nama").value,
+        blok_alamat: document.getElementById("z-blok").value,
+        jml_hari: document.getElementById("z-hari").value,
+        metode_kas: document.getElementById("z-metode").value,
+        nominal: document.getElementById("z-nominal").value,
+        keterangan: document.getElementById("z-ket").value,
+        petugas: petugas
+      });
+      e.target.reset();
+      cekJenisZis();
+    }
     loadAllData();
   </script>
 </body>
