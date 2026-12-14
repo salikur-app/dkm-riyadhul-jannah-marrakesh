@@ -165,7 +165,6 @@
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-soft); padding-bottom:10px; gap:8px;">
         <h3 style="color:var(--green-deep); font-size:16px;">Panel Kontrol Admin DKM</h3>
         <div style="display:flex; gap:6px; align-items:center; flex-shrink:0; flex-wrap:wrap;">
-          <button type="button" id="btn-toggle-fitrah" onclick="ubahModeFitrah()" style="background:var(--green-soft); color:var(--green-deep); border:1px solid #B7DEC7; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🌙 Fitrah: OFF</button>
           <button type="button" id="btn-pin-sendiri" onclick="bukaGantiPinRole(roleAktif)" style="background:var(--gold-soft); color:#8F6519; border:1px solid var(--gold-dome); padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔑 Ganti PIN</button>
           <button type="button" id="btn-admin-pin-bendahara" onclick="bukaGantiPinRole('bendahara')" style="display:none; background:#EBF3FE; color:#1E40AF; border:1px solid #BFDBFE; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🔐 PIN Bendahara</button>
           <button type="button" id="btn-admin-pin-amil" onclick="bukaGantiPinRole('amil')" style="display:none; background:var(--green-soft); color:var(--green-deep); border:1px solid #B7DEC7; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">🕌 PIN Amil</button>
@@ -211,14 +210,15 @@
           <input type="text" id="f-blok" required placeholder="Blok / No. Rumah">
           <input type="number" id="f-jiwa" required min="1" value="1" oninput="hitungOtomatisFitrah()" placeholder="Jml Jiwa">
         </div>
-        <div class="form-group">
+               <div class="form-group">
           <select id="f-bentuk" onchange="hitungOtomatisFitrah()">
-            <option id="opt-fitrah-uang" value="Uang">Uang Tunai / Transfer (Rp 45.000/jiwa)</option>
+            <option id="opt-fitrah-uang" value="Uang Tunai">Uang Tunai (Rp 45.000/jiwa)</option>
+            <option id="opt-fitrah-tf" value="Uang Transfer">Uang Transfer (Rp 45.000/jiwa)</option>
             <option id="opt-fitrah-kg" value="Beras Kg">Beras Kiloan (2.5 Kg/jiwa)</option>
             <option id="opt-fitrah-ltr" value="Beras Liter">Beras Literan (3.5 Liter/jiwa)</option>
           </select>
         </div>
-          <div class="form-group">
+        <div class="form-group">
           <label>Jumlah Diterima (Otomatis, bisa ditambah jika ada infak):</label>
           <input type="number" step="0.01" id="f-jumlah" required value="45000" style="font-weight:bold; color:var(--green-logo);">
         </div>
@@ -228,7 +228,8 @@
         </div>
         <button type="submit" class="btn btn-green">Simpan Zakat Fitrah</button>
       </form>
-            <!-- FORM ZIS LAINNYA -->
+
+      <!-- FORM ZIS LAINNYA -->
       <form id="form-zis" onsubmit="submitZisLainnya(event)" style="display:none; margin-top:14px;">
         <div class="form-group">
           <select id="z-jenis" onchange="cekJenisZis()" required>
@@ -305,18 +306,21 @@
   </div>
 
   <script>
-  function updateLabelTarifFitrah() {
-    document.getElementById("info-tarif-aktif").innerText =
-      "Uang: " + rp(appConfig.HARGA_FITRAH_UANG) + " • Beras: " + appConfig.TAKARAN_BERAS_KG + " Kg / " + appConfig.TAKARAN_BERAS_LTR + " Liter per jiwa";
-    document.getElementById("opt-fitrah-uang").innerText = "Uang Tunai / Transfer (" + rp(appConfig.HARGA_FITRAH_UANG) + "/jiwa)";
-    document.getElementById("opt-fitrah-kg").innerText = "Beras Kiloan (" + appConfig.TAKARAN_BERAS_KG + " Kg/jiwa)";
-    document.getElementById("opt-fitrah-ltr").innerText = "Beras Literan (" + appConfig.TAKARAN_BERAS_LTR + " Liter/jiwa)";
-    document.getElementById("cfg-uang").value = appConfig.HARGA_FITRAH_UANG;
-    document.getElementById("cfg-kg").value = appConfig.TAKARAN_BERAS_KG;
-    document.getElementById("cfg-ltr").value = appConfig.TAKARAN_BERAS_LTR;
-    hitungOtomatisFitrah();
-  }
-
+    function updateLabelTarifFitrah() {
+      const optUang = document.getElementById("opt-fitrah-uang");
+      const optTf = document.getElementById("opt-fitrah-tf");
+      const optKg = document.getElementById("opt-fitrah-kg");
+      const optLtr = document.getElementById("opt-fitrah-ltr");
+      if (optUang) optUang.innerText = "Uang Tunai (" + rp(appConfig.HARGA_FITRAH_UANG) + "/jiwa)";
+      if (optTf) optTf.innerText = "Uang Transfer (" + rp(appConfig.HARGA_FITRAH_UANG) + "/jiwa)";
+      if (optKg) optKg.innerText = "Beras Kiloan (" + appConfig.TAKARAN_BERAS_KG + " Kg/jiwa)";
+      if (optLtr) optLtr.innerText = "Beras Literan (" + appConfig.TAKARAN_BERAS_LTR + " Liter/jiwa)";
+      const lblStandar = document.getElementById("label-standar-fitrah");
+      if (lblStandar) {
+        lblStandar.innerText = "Uang: " + rp(appConfig.HARGA_FITRAH_UANG) + " • Beras: " + appConfig.TAKARAN_BERAS_KG + " Kg / " + appConfig.TAKARAN_BERAS_LTR + " Liter per jiwa";
+      }
+      hitungOtomatisFitrah();
+    }
   function toggleEditTarif() {
     const el = document.getElementById("form-edit-tarif");
     el.style.display = (el.style.display === "none") ? "block" : "none";
@@ -336,40 +340,7 @@
     let dataMutasiSiapUpload = [];
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
-    const MASTER_COA = {
-      Debet: [
-        { kode: "4-101", nama: "Infak Sholat Jumat", dompet: "Operasional" },
-        { kode: "4-102", nama: "Infak Kencleng / Kotak Amal Harian", dompet: "Operasional" },
-        { kode: "4-103", nama: "Infak Donatur Tetap Bulanan", dompet: "Operasional" },
-        { kode: "4-104", nama: "Infak Sholat Idul Fitri & Idul Adha", dompet: "Operasional" },
-        { kode: "4-105", nama: "Infak Kajian, Majelis Taklim & PHBI", dompet: "Operasional" },
-        { kode: "4-106", nama: "Infak Pemakaian Fasilitas / Aula Masjid", dompet: "Operasional" },
-        { kode: "4-107", nama: "Infak Kelebihan Zakat Fitrah / Insidental", dompet: "Operasional" },
-        { kode: "4-201", nama: "Wakaf Tunai", dompet: "Wakaf" },
-        { kode: "4-202", nama: "Infak Renovasi & Pembangunan Masjid", dompet: "Wakaf" },
-        { kode: "4-203", nama: "Wakaf Pengadaan Aset & Inventaris", dompet: "Wakaf" },
-        { kode: "4-301", nama: "Zakat Maal (Harta / Profesi)", dompet: "Zakat" },
-        { kode: "4-302", nama: "Fidyah & Kafarat", dompet: "Zakat" }
-      ],
-      Kredit: [
-        { kode: "5-101", nama: "Beban Listrik, Air (PDAM) & Internet", dompet: "Operasional" },
-        { kode: "5-102", nama: "Beban Perlengkapan Kebersihan & Pewangi", dompet: "Operasional" },
-        { kode: "5-103", nama: "Beban Pemeliharaan (AC, Sound, Bangunan)", dompet: "Operasional" },
-        { kode: "5-104", nama: "Beban ATK, Cetakan & Kesekretariatan DKM", dompet: "Operasional" },
-        { kode: "5-105", nama: "Beban Konsumsi Rapat & Tamu Masjid", dompet: "Operasional" },
-        { kode: "5-106", nama: "Biaya Administrasi Bank", dompet: "Operasional" },
-        { kode: "5-201", nama: "Honorarium Marbot, Imam & Muazin", dompet: "Operasional" },
-        { kode: "5-202", nama: "Mukafaah Khatib Jumat & Penceramah", dompet: "Operasional" },
-        { kode: "5-203", nama: "Operasional TPA / Pendidikan & Remaja Masjid", dompet: "Operasional" },
-        { kode: "5-204", nama: "Penyelenggaraan PHBI & Kegiatan Ramadan", dompet: "Operasional" },
-        { kode: "5-301", nama: "Santunan Yatim, Dhuafa & Sosial Warga", dompet: "Operasional" },
-        { kode: "5-302", nama: "Realisasi Pembangunan & Aset Wakaf", dompet: "Wakaf" },
-        { kode: "5-303", nama: "Penyaluran Zakat Maal ke 8 Asnaf", dompet: "Zakat" },
-        { kode: "5-401", nama: "Setor Kas Tunai ke Rekening Bank Masjid", dompet: "Operasional" }
-
-      ]
-    };
-
+  
        async function loadAllData() {
       try {
         const [resDash, resFitrah, resMustahik] = await Promise.all([
@@ -452,7 +423,7 @@
       reader.readAsBinaryString(file);
     }
 
-           function hitungOtomatisFitrah() {
+       function hitungOtomatisFitrah() {
       const jiwa = Number(document.getElementById("f-jiwa").value) || 0;
       const bentuk = document.getElementById("f-bentuk").value;
       const inputJml = document.getElementById("f-jumlah");
@@ -466,7 +437,6 @@
       const boxBukti = document.getElementById("box-bukti-fitrah");
       if (boxBukti) boxBukti.style.display = (bentuk === "Uang Transfer") ? "block" : "none";
     }
-
 
     async function postData(payload) {
       payload.pin = document.getElementById("admin-pin").value;
